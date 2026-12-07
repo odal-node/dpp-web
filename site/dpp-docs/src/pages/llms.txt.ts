@@ -61,6 +61,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '- [dpp-core on GitHub](https://github.com/odal-node/dpp-core): The Apache-2.0 library',
     '- [dpp-engine on GitHub](https://github.com/odal-node/dpp-engine): The source-available engine',
+    '- [dpp-interop on GitHub](https://github.com/odal-node/dpp-interop): Test-suite results for dpp-core releases',
     '',
   );
 
