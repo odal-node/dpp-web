@@ -7,11 +7,11 @@ The core is the regulatory library: the rules a compliant Digital Product Passpo
 
 ## Try it
 
-Validate product data against its regulatory schema, sign it, and verify the signature, using only the published crates. The first build takes about a minute.
+Validate product data against its regulatory schema, sign it, and verify the signature, using only the published crates. It needs a Rust toolchain at least as new as the `rust-version` the crates declare.
 
 ```bash
 cargo new hello-dpp && cd hello-dpp
-cargo add dpp-domain dpp-crypto serde_json anyhow
+cargo add dpp-domain dpp-crypto serde_json anyhow tempfile
 ```
 
 Replace `src/main.rs` with:
@@ -27,7 +27,8 @@ fn main() -> anyhow::Result<()> {
     let (version, _) = schemas.latest("battery").expect("battery schema is embedded");
 
     // An industrial LFP battery of 4.8 kWh: over the 2 kWh line above which the
-    // Battery Regulation requires a passport for an industrial battery.
+    // Battery Regulation requires a passport for an industrial battery placed on the
+    // market or put into service.
     let data = json!({
         "productIdentifier": { "scheme": "gs1", "gtin": "09506000134352" },
         "batteryType": "industrial",
@@ -46,11 +47,13 @@ fn main() -> anyhow::Result<()> {
     }
     println!("valid against battery schema v{version}");
 
-    // 2. Sign it as a compact JWS with an Ed25519 key from an encrypted keystore.
-    let store = KeyStore::open(std::env::temp_dir().join("hello-keys.json"), "change-me")?;
-    if store.public_key("issuer").is_none() {
-        store.generate_key("issuer")?;
-    }
+    // 2. Sign it as a compact JWS with an Ed25519 key from an encrypted keystore: a new
+    //    store each run, under the passphrase you typed, in a temporary directory that is
+    //    removed when the program ends.
+    let passphrase = std::env::var("KEYSTORE_PASSPHRASE")?;
+    let dir = tempfile::tempdir()?;
+    let store = KeyStore::create(dir.path().join("keys.json"), &passphrase)?;
+    store.generate_key("issuer")?;
     let kid = store.public_key("issuer").expect("generated above").thumbprint_uri()?;
     let jws = signer::sign(&store, "issuer", &data, &kid)?;
 
@@ -61,6 +64,7 @@ fn main() -> anyhow::Result<()> {
 ```
 
 ```bash
+read -rsp 'Keystore passphrase: ' KEYSTORE_PASSPHRASE && echo && export KEYSTORE_PASSPHRASE
 cargo run
 ```
 
@@ -69,16 +73,16 @@ valid against battery schema v2.10.0
 signature verifies: true
 ```
 
-The schema version is the newest one the installed `dpp-domain` embeds. Remove `"batteryType"` and the run stops with `invalid at '': "batteryType" is a required property`.
+The schema version is the newest one the installed `dpp-domain` embeds. The first build compiles the dependency tree, which takes about a minute. Remove `"batteryType"` and the run stops with `invalid at '': "batteryType" is a required property`.
 
 ## What it gives you
 
 - **A definition of a passport**: its identity, who issued it, what it is made of, the product-group data the regulation requires, and the lifecycle it moves through. The exact shape is in the [code](https://github.com/odal-node/dpp-core), which is the authoritative reference.
 - **Validation**: a passport is checked against its product group's versioned schema and cross-field rules. This runs locally with no network and no services, and nothing leaves the machine.
-- **Signing and verification primitives**: Ed25519 keys, JSON Web Signatures and the encrypted key store a node signs with. Anyone can verify a passport on their own, without the issuer's systems and without Odal.
+- **Signing and verification primitives**: Ed25519 and ECDSA (P-256, P-384, P-521) keys; JSON Web Signatures, COSE_Sign1 and JAdES seals from B-B to B-LTA; and the encrypted key store a node signs with, behind a key backend that can also be a service signing on request. Anyone can verify a passport on their own, without the issuer's systems and without Odal.
 - **A lifecycle**: draft, published, suspended, superseded, retired and end of life. Every transition is recorded, a published passport never returns to draft, and retirement and end of life are final, so a passport's history cannot be rewritten unnoticed.
 - **The EU instrument catalog**: which acts reach which product group, whether each requires a passport, and from when, with every date marked as read from the text or assumed. The website's [regulations page](https://odal-node.io/regulations) shows it.
-- **Access control**: which reader may see which part of a passport, and the verifiable credentials that prove a reader's role.
+- **Access control**: which reader may see which part of a passport, and the verifiable credentials that prove a reader's role, secured as a JWT, an SD-JWT or with COSE. A passport can also be issued as an SD-JWT VC its holder presents in part, with an expiry and a Token Status List entry for revocation.
 - **Product identifiers, digital links, Asset Administration Shell and registry types**: what a passport needs to be identified and resolved from the code on the product (a GS1 Digital Link, an identification link or a DID), read by Industry 4.0 systems and registered with the EU.
 - **Calculators**: carbon footprint, repairability and recycled-content calculations, each with a receipt of the method and version used, published for anyone to use.
 - **The plugin SDK**: how a product group's rules are written as a sandboxed plugin. See [Product groups & plugins](/core/sectors).

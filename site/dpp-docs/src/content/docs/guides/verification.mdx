@@ -21,8 +21,8 @@ odal passport evidence <id> -o dossier.json   # generate and store a dossier
 
 ## Three ways to check one
 
-- **Against the node**: `odal verify <dossier-id|file>`. The node's verifier checks every signature, the audit chain link by link, the transfer chain and, where present, the qualified seal.
-- **In a browser**: [odal-node.io/verify](https://odal-node.io/verify) runs the same checks in the page, offline. The file is not uploaded. Its verdicts are tested against the node verifier's own on every change to the site. It reports a qualified seal as not checked rather than guessing.
+- **Against the node**: `odal verify <dossier-id|file>`. The node's verifier checks every signature, the audit chain link by link, the transfer chain and, where present, the qualified seal. `odal verify --offline <file>` runs the same verifier on your own machine, without the node.
+- **In a browser**: [odal-node.io/verify](https://odal-node.io/verify) runs the same checks in the page, offline. The file is not uploaded. Its verdicts are tested against the node verifier's own on every change to the site. It reports a qualified seal as not checked rather than guessing. It checks Ed25519 signatures only: a dossier from a node that signs with an ECDSA key is not checked there yet, so use `odal verify --offline` for one.
 - **By hand**: every signature is a JSON Web Signature, checkable with any JOSE library against the keys in the included DID documents; the manifest's hashes are taken over canonical JSON (RFC 8785).
 
 <Aside type="caution" title="What a dossier does not prove">
@@ -34,11 +34,11 @@ A valid dossier proves the file is intact and was signed by the keys it names. I
 A node can mirror each published passport's signed public view to a public object-storage bucket, with a signed time bound (`validUntil`) saying how long that copy is valid. A CDN or bucket website serves it while the node is unreachable.
 
 ```bash
-odal snapshot verify <path|url> --key <base64-public-key>
+odal snapshot verify <path|url> --key <public-key>
 odal snapshot verify <path|url> --did-url <url>
 ```
 
-checks that time bound. You supply the key, or a DID document URL that is still reachable, because on a single-binary deployment the node also serves its own DID document, so that is unreachable too. This checks the snapshot's outer proof only; the passport content inside still carries its own publish-time signature, checked separately.
+checks that time bound. You supply the key (base64url for an Ed25519 key, or a JWK that carries its curve for an ECDSA one), or a DID document URL that is still reachable, because on a single-binary deployment the node also serves its own DID document, so that is unreachable too. This checks the snapshot's outer proof only; the passport content inside still carries its own publish-time signature, checked separately.
 
 ## Read next
 

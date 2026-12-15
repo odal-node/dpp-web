@@ -36,7 +36,7 @@ Record the date of each drill.
 
 ## Rotating the signing key
 
-The identity service can rotate the operator's signing key. A rotation adds a new key and keeps every earlier one in the published DID document, and every signature names the key that made it, so passports signed before the rotation keep verifying. Back up the key store again straight after a rotation.
+`odal key rotate` rotates the operator's signing key. A rotation adds a new key and keeps every earlier one in the published DID document, and every signature names the key that made it, so passports signed before the rotation keep verifying. Back up the key store before a rotation, which cannot be undone, and again straight after it. A key store that holds an ECDSA key, even an archived one, cannot be opened by a release from before ECDSA keys were supported, so that backup is also the only way back. A compromised key is revoked instead; see [Rotating the signing key](/engine/security#rotating-the-signing-key).
 
 ## Upgrades and rollback
 

@@ -32,7 +32,7 @@ The count is an aggregate per passport, per day and per surface, and nothing mor
 
 1. **Import**: product data arrives at your node (CSV, Excel or an ERP export) on infrastructure you control.
 2. **Validate**: locally, against the product group's versioned schema and rules. Validation is a pure function: no network calls.
-3. **Sign**: your Ed25519 key, held on your infrastructure, signs the validated passport as a JSON Web Signature bound to your `did:web` identity.
+3. **Sign**: your signing key (Ed25519 by default, or ECDSA), held on your infrastructure, signs the validated passport as a JSON Web Signature bound to your `did:web` identity.
 4. **Publish**: the signed passport becomes resolvable. Public fields are served to anyone; restricted fields only against a verified credential.
 5. **Verify**: anyone verifies against your public DID document. Odal is not involved.
 

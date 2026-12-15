@@ -36,8 +36,21 @@ function toGroup(key: string): Group {
 /** The product groups, in the site's display order. Excludes unsold goods. */
 export const groups: Group[] = copy.order.map(toGroup);
 
-/** Unsold goods: modelled beside the groups, but not a product group. */
-export const unsoldGoods: Group = toGroup("unsold-goods");
+/**
+ * Unsold goods: modelled beside the groups, but not a product group. dpp-core
+ * stopped shipping a manifest for it in 0.24.0, so this page is the site's own:
+ * the wording comes from product-group-copy.json, and there is no category list
+ * or disclosure map, because the disclosure is about a company over a year.
+ */
+const unsoldWords = words["unsold-goods"];
+if (!unsoldWords) throw new Error(`product-group-copy.json has no wording for "unsold-goods"`);
+export const unsoldGoods: Group = {
+  key: "unsold-goods",
+  title: unsoldWords.name,
+  productCategories: [],
+  disclosure: {},
+  ...unsoldWords,
+};
 
 /** Every page that gets generated: the groups plus unsold goods. */
 export const allPages: Group[] = [...groups, unsoldGoods];
