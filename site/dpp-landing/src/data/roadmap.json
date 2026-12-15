@@ -1,6 +1,6 @@
 {
   "_comment": "The public roadmap, the single editable source for /roadmap. Locked with the founder on 2026-09-25 and checked against dpp-engine main (v0.14.0) and dpp-core main that day. Rules: features and outcomes only, written for a general reader. No issue links, commands, routes, crate names, version numbers or decision-record numbers; technical detail belongs on the docs site. No dates on anything that is not built. 'variants' lists the main forms a capability takes, in plain words. Update 'updated' whenever an item moves. 2026-09-30: eighteen items added with the founder, from a scan of the code, the planning documents and the standards landscape. 'Passports in the reader's language' and 'Product images' were folded into 'The finished public passport page'. The two 'Planned' items that wait on the per-node web address now say so in their own lines, because the register holds more than those two.",
-  "updated": "2026-10-01",
+  "updated": "2026-12-15",
   "registers": [
     {
       "status": "available",
@@ -16,7 +16,7 @@
             },
             {
               "title": "Signed with your own key",
-              "line": "Every passport is signed on your servers, with a key that never leaves them, under an identity on a web domain you control. The key can be rotated without invalidating anything it already signed."
+              "line": "Every passport is signed on your servers, with a key that never leaves them, under an identity on a web domain you control. The key can be rotated without invalidating anything it already signed, and withdrawn at once if it is ever exposed."
             },
             {
               "title": "Releases that list their contents",
@@ -29,7 +29,7 @@
           "items": [
             {
               "title": "Spreadsheets in, passports out",
-              "line": "Import your product data with a trial run first. The node reports what is wrong row by row instead of rejecting the whole file.",
+              "line": "Import your product data for every product group, with a trial run first. The node reports what is wrong row by row instead of rejecting the whole file.",
               "variants": [
                 "CSV",
                 "Excel"
@@ -56,6 +56,10 @@
             {
               "title": "Scan to read",
               "line": "The code on the product opens its public passport. No login and no fee."
+            },
+            {
+              "title": "More ways to identify a product",
+              "line": "Every identifier scheme the European standard allows, not only a barcode number, so a company without a GS1 membership can issue passports."
             },
             {
               "title": "The code, generated for you",
@@ -165,7 +169,7 @@
             },
             {
               "title": "The unsold-goods disclosure",
-              "line": "Record what was discarded, why and where it went, line by line, ready for the yearly disclosure."
+              "line": "Record each discard of unsold goods with the documents behind it, and see what each record still lacks, ready for the yearly disclosure."
             },
             {
               "title": "Clear about its own state",
@@ -208,16 +212,8 @@
           "theme": "Next",
           "items": [
             {
-              "title": "More ways to identify a product",
-              "line": "Every identifier scheme the European standard allows, not only a barcode number, so a company without a GS1 membership can issue passports. The open library supports them, and the node accepts them from its next release."
-            },
-            {
               "title": "Carbon and repairability figures in the passport",
               "line": "The node already checks a battery's declared recycled content against the legal minimums. The carbon and repairability calculators are written and published in the open library, but the node does not run them yet, so no passport carries a computed carbon or repairability figure today."
-            },
-            {
-              "title": "Spreadsheet import for every product group",
-              "line": "Import covers most product groups today. Phones and tablets, and detergents, are still to come."
             },
             {
               "title": "The unsold-goods report, ready to publish",
@@ -230,6 +226,14 @@
             {
               "title": "A live passport you can scan",
               "line": "A sample passport served by a real node, which anyone can open from this website and scan with a phone."
+            },
+            {
+              "title": "Proven against the standards",
+              "line": "Each standard's own official tests, run against the software, with a plain statement of what passes. The first, the W3C's tests for signed credentials, already runs against every release of the open library. Still to come: alignment with all eight European standards for digital product passports, including the two on security.",
+              "variants": [
+                "Official test suites",
+                "European passport standards"
+              ]
             }
           ]
         }
@@ -243,14 +247,6 @@
         {
           "theme": "Proven and complete",
           "items": [
-            {
-              "title": "Proven against the standards",
-              "line": "Each standard's own official tests, run against the software, with a plain statement of what passes. Alignment with all eight European standards for digital product passports, including the two on security.",
-              "variants": [
-                "Official test suites",
-                "European passport standards"
-              ]
-            },
             {
               "title": "Complete toy and detergent passports",
               "line": "Everything the toy and detergent regulations ask their passports to carry, which the software covers only in part today, including the local language and a colour image of the product.",
@@ -405,7 +401,7 @@
           "items": [
             {
               "title": "Records beyond passports",
-              "line": "The node already keeps one record about a company's year rather than a product: the unsold-goods disclosure. The same kind of record, signed like a passport, could cover other reporting duties."
+              "line": "The node already keeps records about a company rather than a product: its discards of unsold goods. The same kind of record, signed like a passport, could cover other reporting duties."
             }
           ]
         }

@@ -13,8 +13,9 @@ to 20 minutes for the node and resolver images on a 6-core machine. Later starts
 seconds.
 
 <Aside type="note" title="What you need">
-Docker 24 or later with Compose v2, a Rust toolchain ([rustup](https://rustup.rs),
-Rust 1.96), `git`, `curl` and `openssl`. Ports 8001 and 8003 must be free.
+Docker 24 or later with Compose v2, a Rust toolchain ([rustup](https://rustup.rs)
+installs the version pinned in the engine's `rust-toolchain.toml`), `git`, `curl` and
+`openssl`. Ports 8001 and 8003 must be free.
 </Aside>
 
 <Aside type="caution" title="Built from source for now">
@@ -59,25 +60,29 @@ odal status
 8003). When it finishes, `odal status` shows each service as `OK`:
 
 ```text
-SERVICE      URL                                    STATUS
-vault        http://localhost:8001/vault/health     OK
-identity     http://localhost:8001/identity/health  OK
-resolver     http://localhost:8003/health           OK
+SERVICE      URL                                    STATUS   LATENCY
+────────────────────────────────────────────────────────────────────────
+vault        http://localhost:8001/vault/health     OK       2ms
+identity     http://localhost:8001/identity/health  OK       0ms
+resolver     http://localhost:8003/health           OK       0ms
 ```
 
 ## 4. Register your operator identity
 
 `odal` does not read `.env`, so export the admin credentials first. EU registry
-registration needs the operator's legal name, and product groups whose passport
-obligation is in force also need a default facility and a primary operator identifier
-before they publish. The values below are valid test values.
+registration needs the operator's legal name. A product group whose passport
+obligation is in force also needs a default facility, a primary operator identifier,
+and the role the operator answers in with the law that makes it answerable (ESPR
+Annex III point (k)) before it publishes. The node never guesses the role or the law.
+The values below are valid test values; on a real node, state your own.
 
 ```bash
 set -a; . ./.env; set +a
 odal bootstrap --legal-name "Example Batteries GmbH" --country DE \
   --address "Musterstrasse 1, 10115 Berlin" --contact-email ops@example.com
 odal facility add --name "Berlin plant" --value 4012345000009 --country DE --default
-odal operator-id add --scheme vat --value DE123456789 --primary
+odal operator-id add --scheme lei --value 984500ODALEXAMPLE069 --primary
+odal operator set --responsible-role manufacturer --responsible-basis marketSurveillanceArt4
 ```
 
 `bootstrap` prints your first API key once and saves it for the CLI. Export it for the
@@ -99,7 +104,7 @@ The clone carries a battery to publish: `ops/demo/samples/battery-full.json` is 
 industrial LFP battery with its performance, durability, recycled-content,
 hazardous-substance, dismantling and conformity data filled in. Battery passports have
 an obligation in force, which is why step 4 registered a facility and an operator
-identifier. Create a draft from it with the REST API; the product group data is
+identifier and stated the operator's role and law. Create a draft from it with the REST API; the product group data is
 validated against the battery schema before anything is stored.
 
 ```bash
@@ -127,13 +132,17 @@ Link. A passport identified by an identification link or a DID gets
 ## 6. Resolve it like a scanner
 
 ```bash
-curl -si http://localhost:8003/01/09506000134352 | head -n 3
+export QR_URL=<qrCodeUrl from the publish response>
+curl -si "$QR_URL" | head -n 3
 curl -s -H 'Accept: application/ld+json' "http://localhost:8003/dpp/$DPP_ID"
 curl -s http://localhost:8001/.well-known/did.json
 ```
 
-The GS1 route answers `307` and redirects to `/dpp/<id>`. The resolver returns the
-public view as JSON-LD, as HTML (open the same URL in a browser), or as an Asset
+The GS1 route answers `307` and redirects to `/dpp/<id>`. It needs the whole label:
+this passport states no level, so it is item-level, and the bare
+`http://localhost:8003/01/09506000134352` answers `404`, because a GTIN alone names
+only a passport recorded for the model. The resolver returns the public view as
+JSON-LD, as HTML (open `http://localhost:8003/dpp/<id>` in a browser), or as an Asset
 Administration Shell environment, depending on the `Accept` header. The DID document
 holds the public key anyone can use to verify the signature.
 

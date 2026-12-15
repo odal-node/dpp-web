@@ -43,6 +43,12 @@ odal seal repair <id>       # queue a replacement for a seal that no longer veri
 
 A background pass opens every stored seal and reports any that no longer verify, checking its certificate chain, validity window and revocation material the way EU law requires seals to be validated. "Cannot be read" is reported as its own result, not as a failure. `repair` is refused unless the stored seal is demonstrably broken at the moment you ask.
 
+## Keeping an `LTA` seal verifiable
+
+An `LTA` seal stays verifiable after its signing certificate expires because of its archive time stamp, and that time stamp's own authority certificate expires too. The long-term profiles handle this by time-stamping again before it does: a new archive time stamp over everything the seal carries, the previous one included. It needs no key, only a time stamp.
+
+The background pass reports which seals are due. It renews them only when `SEAL_TIMESTAMP_SOURCE` names an authority, because a renewal is a request to a third party that may be charged for. Under the `production` profile a renewal is kept only from an authority the EU trusted lists name as qualified. See the [configuration reference](/engine/configuration#electronic-seals).
+
 With `TRUSTED_LIST_REFRESH=on`, the node also fetches and verifies the EU trusted lists daily, so a seal's report can say whether its certificate comes from a qualified provider. For the local sealer, the answer is no.
 
 ## In a proof file

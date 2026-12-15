@@ -24,6 +24,33 @@ The signing key, the DID document and every published passport stay as they are.
 
 These are not in a release yet and ship with the next one. The rest of this documentation already describes them.
 
+- **An ECDSA signing key is one-way for the release.** A node can now sign with an ES256, ES384 or ES512 key. A key store that holds one cannot be opened by an older release, so back up the key store before choosing an EC algorithm. A node that stays on Ed25519 needs nothing. A key store path with no file is no longer filled by the first key generated into it: the node creates the store at first start, so keep `KEY_STORE_PATH` on a volume.
+- **The OpenAPI schema `OperatorIdentifier` is renamed `OperatorIdentifierRecord`.** The wire body is unchanged. Regenerate a client built from the API description.
+- **`batteryStatus: waste` is refused on every write path,** and **a battery is declared recycled only with waste evidence**: `lifeStatus: waste`, or a completed `wasteHandover` in its transfer chain. Complete a `wasteHandover` before declaring a battery recycled.
+
+### v0.17.0
+
+- **Publishing needs the responsible operator's role and law** for a product group whose passport obligation is in force, a battery for one. State them once: `odal operator set --responsible-role <role> --responsible-basis <basis>`. See [Your operator identity](/guides/operator-identity#who-answers-for-the-passport).
+- **A battery CSV row without `placedOnMarketDate` is refused at import** for an EV, LMT or industrial battery over 2 kWh. Add the column, as `YYYY-MM-DD`, to those spreadsheets.
+- **A destruction says whether the product was unsold, and cites a derogation by its point.** `odal passport eol --reason destroyed` needs `--unsold true|false`, and `--derogation <point>` names a point of Art. 2 of Delegated Regulation (EU) 2026/296; `--derogation-citation` is gone. State the operator's enterprise size once, in its configuration.
+- **Unsold goods is no longer a product group, and the disclosure lines are replaced by discard records.** The `/vault/api/v1/unsold-goods` routes are removed. Record each discard instead; see [The unsold-goods disclosure](/guides/unsold-goods). Lines already stored stay in the database and are no longer read.
+
+### v0.16.0
+
+- **A registration needs an LEI or a D-U-N-S number as the primary operator identifier.** One with a VAT or EORI number is refused. Make an LEI or a D-U-N-S number primary with `odal operator-id set-primary`.
+- **An EV, LMT or industrial battery publishes only with its placing date**, and, for one placed from 18 August 2027, its due diligence declaration.
+- **A calculated CO₂e or repairability figure is no longer copied into `co2ePerUnit` or `repairabilityScore`.** Read `complianceResult.co2eScore` and `complianceResult.repairabilityIndex`.
+- **The GS1 linkset follows GS1's linkset schema.** It is one context anchored at the requested link, and only `gs1:pip`, `gs1:dpp` and `gs1:defaultLink` are served.
+- **Each published passport needs its own identification link or DID,** whatever lot it states. A successor named by `supersedesId` may take over its predecessor's.
+- **Imports need a write-scoped key,** **the local admin login is refused from another origin,** and **`odal` sends no credential over plain HTTP to a remote host.** Use an API key from a web page, and point a CLI profile at the node's `https://` address.
+
+### v0.15.0
+
+- **A key is named by its own thumbprint, and a token signed before this release no longer verifies.** Sign again what can be: snapshot proofs, access credentials and signed ruleset bundles. A passport already published keeps its frozen proof, which no longer verifies, and the resolver answers its URL with `409`. `amend` issues a successor signed under the new naming, and the product's label resolves to it.
+- **An access credential is a VC-JWT:** its header carries `typ: vc+jwt`.
+- **A field that can hold personal data is refused unless the write says what is held,** in `personalData`, keyed by the field's path: `{"held": "nothing"}`, or `{"held": "outside", ...}` when related data is kept in an erasable record outside the passport.
+- **A node that serves its snapshots names who hosts them** with `SNAPSHOT_PROVIDER_NAME`, and **a `NODE_PROFILE` that is not a profile stops the node.**
+- **A node runs at most two imports at once** and answers a third with `429`; raise `IMPORT_MAX_CONCURRENT` or retry after the `Retry-After`.
 - **Retire replaces archive.** `POST /dpp/{dppId}/archive` is now `POST /dpp/{dppId}/retire`, the status it sets is `"retired"` and the event is `dpp.passport.retired`. `odal passport archive` is now `odal passport retire`, and `trustMode.archive` on `/vault/api/v1/node/state` is `trustMode.backup`. `"archived"` is refused, not aliased: update clients, and resubscribe webhooks and NATS consumers that filter on `dpp.passport.archived`. A migration rewrites stored statuses on upgrade.
 - **Rename `ARCHIVE_S3_*` to `BACKUP_S3_*`.** The variables are otherwise unchanged; see [Configuration reference](/engine/configuration).
 - **Product group data carries a `productIdentifier`, not a `gtin`.** `"gtin": "09506000134352"` becomes `"productIdentifier": { "scheme": "gs1", "gtin": "09506000134352" }`, and an identification link or a DID is accepted where a GTIN was required. `GET /vault/api/v1/dpp/by-identity` takes `identifier` instead of `gtin`. Stored passports are not rewritten.

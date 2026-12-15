@@ -126,6 +126,14 @@ const examples = [
         </p>
       </li>
       <li class="card m-0 p-5">
+        <h3 class="m-0 text-base font-semibold text-neutral-900">Ed25519 signatures only, for now</h3>
+        <p class="m-0 mt-2 text-sm text-neutral-600">
+          A node can also sign with an ECDSA key. This page does not check
+          those signatures yet and reports them as not matching. Check such a
+          file with the node's own verifier, which runs offline too.
+        </p>
+      </li>
+      <li class="card m-0 p-5">
         <h3 class="m-0 text-base font-semibold text-neutral-900">It agrees with the node, by test</h3>
         <p class="m-0 mt-2 text-sm text-neutral-600">
           This checker mirrors the verifier inside Odal Node. Every change to

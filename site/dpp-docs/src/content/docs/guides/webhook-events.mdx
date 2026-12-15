@@ -38,6 +38,11 @@ Every delivery's body is the same versioned envelope:
 | `dpp.passport.retired` | A passport was retired |
 | `dpp.passport.deactivated` | A passport's end of life was declared |
 | `dpp.passport.transferred` | A handover of responsibility changed state |
+| `dpp.import.completed` · `dpp.import.failed` | A bulk import ended, and how |
+| `dpp.obligation.upcoming` | A dated obligation in the node's calendar takes effect in `data.leadDays` days. Sent only with `OBLIGATION_NOTICES=on` |
+| `dpp.obligation.effective` | A dated obligation takes effect today (UTC). Sent only with `OBLIGATION_NOTICES=on` |
+
+The obligation notices cover only dates an adopted text fixes. `data.obligation` is the calendar's entry for the obligation, and `GET /vault/api/v1/obligations` shows the calendar and what was announced. Each notice is sent once, also by a node that was down on the day and announces it on restart. Its `eventId` is derived from the obligation, its date and the lead time, so a redelivery carries the same id, and a postponed date is announced again under a new one. The lead times are set with `OBLIGATION_NOTICE_LEAD_DAYS`; see the [configuration reference](/engine/configuration#webhooks-and-obligation-notices).
 
 `odal webhook test <id>` sends a test delivery with its own event type, so you can check your receiver without changing a passport.
 

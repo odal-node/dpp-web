@@ -50,6 +50,7 @@ export const GET: APIRoute = ({ site }) => {
     "",
     item("https://github.com/odal-node/dpp-core", "dpp-core on GitHub", "The Apache-2.0 library"),
     item("https://github.com/odal-node/dpp-engine", "dpp-engine on GitHub", "The source-available engine"),
+    item("https://github.com/odal-node/dpp-interop", "dpp-interop on GitHub", "Test-suite results for dpp-core releases"),
     "",
     "## Optional",
     "",

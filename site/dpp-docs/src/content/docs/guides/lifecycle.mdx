@@ -28,10 +28,19 @@ A code already printed on a product keeps resolving after its passport is correc
 
 ## End of life
 
-`odal passport eol <id> --reason recycled` records how a product left service: `recycled`, `destroyed`, `exported` or `lost`, with an optional derogation and its citation where the law allows one. The passport is retained, never deleted; it outlives the product.
+`odal passport eol <id> --reason recycled` records how a product left service: `recycled`, `destroyed`, `exported` or `lost`. The passport is retained, never deleted; it outlives the product.
+
+A destruction also says whether the product was an unsold consumer product, because a passport does not record it:
+
+```bash
+odal passport eol <id> --reason destroyed --unsold true \
+  --derogation damagedOrContaminated --discard-record <record-id>
+```
+
+ESPR Art. 25(1) bans destroying unsold apparel, clothing accessories and footwear. Where that ban reaches the product and the operator, the node asks for the derogation relied on: a point of Art. 2 of Delegated Regulation (EU) 2026/296, by its name. Where it does not, no derogation is needed. `--discard-record` names the [discard record](/guides/unsold-goods) that documents the destruction, and it must cite the same point. The operator's enterprise size, stated once in its configuration, decides whether it is exempt; an operator that states none is treated as not exempt.
 
 <Aside type="note" title="Batteries">
-Battery Regulation Art. 77(8) says a battery passport ceases to exist once the battery has been recycled. The node records that end of life on the passport rather than deleting it.
+Battery Regulation Art. 77(8) says a battery passport ceases to exist once the battery has been recycled. The node records that end of life on the passport rather than deleting it. A battery is declared recycled only once it is waste, recorded by a completed `wasteHandover` [transfer](/guides/transfer).
 </Aside>
 
 ## A second life

@@ -20,6 +20,8 @@ odal passport transfer cancel   <id>     # withdrawn: ends the handover
 - **Accept** completes it. The acceptance is signed by the hosting node's key, not by the incoming operator's.
 - **Reject** or **cancel** ends a pending handover and frees the chain for another.
 
+The roles and reasons are the core library's, and `--help` lists them. For a waste battery, the roles include a producer responsibility organisation and a waste management operator, which take over the passport obligations under Art. 77(7) of the Battery Regulation, and the reason `wasteHandover` records that handover. A battery is declared recycled only after one.
+
 ## What a verifier can check
 
 The transfer chain travels in the passport's [evidence dossier](/guides/verification). A verifier checks the outgoing operator's signature against that operator's DID, and the acceptance against the hosting node's DID. That proves the handover was recorded as stated; it does not claim a two-party signature, because the incoming operator does not sign.
