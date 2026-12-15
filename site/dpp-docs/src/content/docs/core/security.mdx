@@ -7,7 +7,7 @@ Anyone who comes across a passport, whether a consumer, a recycler or a market-s
 
 ## A passport is signed
 
-When a passport is published, the validated data is signed as a JSON Web Signature with the issuer's own Ed25519 key, twice: once over the full passport and once over its public view. Each signature covers the exact bytes it signs, so changing a single value afterwards makes verification fail. A reader does not have to trust a database entry; the passport carries its own proof. (W3C Verifiable Credentials do something else: they are what a reader presents to see restricted parts. See [Access control](/regulatory/access-control).)
+When a passport is published, the validated data is signed as a JSON Web Signature with the issuer's own key (Ed25519, or ECDSA over P-256, P-384 or P-521), twice: once over the full passport and once over its public view. Each signature covers the exact bytes it signs, so changing a single value afterwards makes verification fail. A reader does not have to trust a database entry; the passport carries its own proof. (W3C Verifiable Credentials do something else: they are what a reader presents to see restricted parts. See [Access control](/regulatory/access-control).)
 
 ## The issuer's domain is the trust root
 
@@ -17,7 +17,7 @@ Trust comes from DNS and HTTPS, the same infrastructure that secures the issuer'
 
 ## Rotating keys
 
-Signing keys change over time: one is retired and a new one takes over. Retired keys stay in the issuer's identity document, and every signature names the exact key that produced it. A new key signs new passports, and passports signed with an older key still verify against that older key.
+Signing keys change over time: one is retired and a new one takes over. Retired keys stay in the issuer's identity document, and every signature names the exact key that produced it. A new key signs new passports, and passports signed with an older key still verify against that older key. A key that may be compromised is revoked instead of retired: it is removed from the identity document, so what it signed no longer verifies against it, and the issuer publishes successors for the passports it signed.
 
 A passport has to stay verifiable for as long as the law keeps it available: under ESPR at least the product's expected lifetime, and ten years after placing on the market under the toy, detergent and construction rules. Rotating a key never invalidates anything already published, and never requires reprinting a label.
 
@@ -30,7 +30,7 @@ A signing key is generated from the operating system's randomness. It is never d
 - A separate integrity check (HMAC) covers the whole file, so tampering is detected, including an attempt to *downgrade* the protection to a weaker scheme.
 - Key material is wiped from memory as soon as it is no longer needed.
 
-The encrypted key file is useless without the passphrase. Where the store lives and how a running node protects it is covered in [Operating a node securely](/engine/security).
+The encrypted key file is useless without the passphrase. The core signs through a key backend, so a key can also live outside the file, in a service that signs on request and never releases it; a node uses the encrypted file today. Where the store lives and how a running node protects it is covered in [Operating a node securely](/engine/security).
 
 ## Product-group rules run in a sandbox
 

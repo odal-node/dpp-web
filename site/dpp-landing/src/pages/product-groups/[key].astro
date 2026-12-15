@@ -18,7 +18,7 @@ import Section from "../../components/Section.astro";
 import ProductGroupIcon from "../../components/ProductGroupIcon.astro";
 import { allPages, categoryLabel, fieldLabel, type Group } from "../../lib/product-groups";
 import { checklistGroups } from "../../lib/checker";
-import { actsFor, displayTitle, kindLabel, bindingLabel } from "../../lib/regulations";
+import { actsFor, instruments, displayTitle, kindLabel, bindingLabel } from "../../lib/regulations";
 
 export function getStaticPaths() {
   return allPages.map((g) => ({ params: { key: g.key }, props: { group: g } }));
@@ -29,7 +29,18 @@ const isUnsold = group.key === "unsold-goods";
 
 // The acts recorded as reaching this group. Dates stay on the regulation pages,
 // so there is one place on the site a date can be wrong.
-const acts = actsFor(group.key);
+//
+// Unsold goods is no product group, so no act records a binding to it. Its page
+// lists the three acts that set the duty instead, each by its id in the vendored
+// catalog; an id the catalog no longer has fails the build.
+const UNSOLD_ACTS = ["espr", "unsold-goods-derogations-2026-296", "unsold-goods-format-2026-2"];
+const acts = isUnsold
+  ? UNSOLD_ACTS.map((id) => {
+      const instrument = instruments.find((i) => i.id === id);
+      if (!instrument) throw new Error(`the unsold-goods page names act "${id}", which the catalog does not have`);
+      return { instrument, binding: { productGroup: group.key, status: "in_force" } };
+    })
+  : actsFor(group.key);
 
 // The disclosure map is field -> class. Invert it: a reader wants to know who
 // sees what, not to scan a field list for the one they care about.
@@ -64,7 +75,7 @@ const classes = [...byClass.entries()].sort(
 // Groups that need a passport, now or later, have a printable checklist.
 const hasChecklist = checklistGroups.some((g) => g.key === group.key);
 
-const title = `${group.name}: product group | Odal Node`;
+const title = isUnsold ? `${group.name} | Odal Node` : `${group.name}: product group | Odal Node`;
 const description = isUnsold
   ? "How Odal Node records the disclosure of discarded unsold products: a yearly report by the operator, not a product passport."
   : `What an Odal Node passport for ${group.name.toLowerCase()} carries, and who may read each part of it.`;
@@ -82,9 +93,10 @@ const description = isUnsold
         companies that discard unsold consumer products must publish, each
         year, how many they discarded, why, and what happened to them.
         Medium-sized companies join later, and micro and small companies are
-        exempt. Odal Node records that disclosure line by line,
-        per type of product, reason and destination, for the company rather
-        than for any single product.
+        exempt. Odal Node keeps one record per discard, with the documents
+        behind it, and the yearly table is computed from those records, for
+        the company rather than for any single product.{" "}
+        <a href="https://docs.odal-node.io/guides/unsold-goods">How a node records it</a>.
       </p>
     ) : (
       <p>

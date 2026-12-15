@@ -16,7 +16,7 @@
 // comparing against another repository's moving state makes this repository's
 // CI depend on it, so an unrelated merge there turns pull requests red here,
 // and a correction that must land in both deadlocks on which merges first.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -49,6 +49,7 @@ const sources = Object.entries(pin.sources ?? {});
 if (!sources.length) fail(`core-source.json names no sources. Nothing was ${checkOnly ? 'checked' : 'synced'}.`);
 
 const drifted = [];
+const removed = [];
 const report = [];
 
 for (const [name, { path, dest }] of sources) {
@@ -86,10 +87,16 @@ for (const [name, { path, dest }] of sources) {
   }
 
   // A vendored file with no counterpart upstream is drift too, and in the
-  // direction a loop over the source list cannot see.
-  if (checkOnly && existsSync(destDir)) {
+  // direction a loop over the source list cannot see. A check reports it; a
+  // sync removes it, or a group or act core dropped would live on here.
+  if (existsSync(destDir)) {
     for (const extra of readdirSync(destDir).filter((n) => n.endsWith('.json') && !files.includes(n))) {
-      drifted.push(`${name}/${extra} (vendored, absent upstream)`);
+      if (checkOnly) {
+        drifted.push(`${name}/${extra} (vendored, absent upstream)`);
+      } else {
+        unlinkSync(`${destDir}/${extra}`);
+        removed.push(`${name}/${extra}`);
+      }
     }
   }
   report.push(`${files.length} ${name}`);
@@ -108,3 +115,4 @@ if (checkOnly && drifted.length) {
 console.log(
   `${checkOnly ? 'OK' : 'Vendored'}: ${report.join(', ')} ${checkOnly ? 'match' : 'from'} ${pin.repository} at ${pin.commit.slice(0, 8)}.`,
 );
+if (removed.length) console.log(`Removed, absent upstream: ${removed.join(', ')}.`);

@@ -14,16 +14,19 @@ Odal Node builds on published, open standards, so existing tools can read its pa
 
 ## Signing a passport and proving access
 
-- **JSON Web Signature** (RFC 7515) with **EdDSA over Ed25519** (RFC 8037): how every passport is signed.
+- **JSON Web Signature** (RFC 7515): how every passport is signed. The key is **EdDSA over Ed25519** (RFC 8037) by default, or **ECDSA** as ES256, ES384 or ES512 (RFC 7518) when the operator chooses one; see [Operating a node securely](/engine/security#rotating-the-signing-key).
 - **`did:web`**: the issuer's identity, anchored in their own web domain. Verifying a passport is an ordinary web lookup, with no central registry and no dependency on Odal.
 - **JSON Canonicalization Scheme** (RFC 8785): the byte-exact form data is hashed in, so a check gives the same answer on every machine.
 - **W3C Verifiable Credentials 2.0**: the access credentials a reader presents to see restricted parts of a passport. The node checks an issuer's **W3C Bitstring Status List** for revocation where the issuer publishes one; credentials the node issues itself carry no status list and are limited to 90 days instead (see [Access credentials](/guides/credentials)).
-- **SD-JWT** (RFC 9901): a passport issued as a credential its holder can present in part. The core library has it; the node does not issue it yet.
+- **W3C VC-JOSE-COSE**: how a credential or a presentation is secured. The node reads and issues access credentials as a VC-JWT. The core library also secures them as an SD-JWT or with COSE; the node does not use those forms yet.
+- **COSE** (RFC 9052): the `COSE_Sign1` structure behind a credential secured with COSE. The core library has it; the node does not use it yet.
+- **SD-JWT** (RFC 9901) and **SD-JWT VC** (an IETF Internet-Draft): a passport issued as a credential its holder can present in part, with an expiry and a revocation reference. The core library has both; the node does not issue them yet.
+- **Token Status List** (an IETF Internet-Draft): the list an SD-JWT VC's revocation reference points at. The core library signs and reads it; the node does not publish one yet.
 
 ## Electronic seals
 
 - **ETSI EN 319 122-1** (CAdES): the format the node's seals are made in.
-- **ETSI TS 119 182-1** (JAdES): the JSON seal format, with the certificate carried in the header as the EU formats act requires.
+- **ETSI TS 119 182-1** (JAdES): the JSON seal format, with the certificate carried in the header as the EU formats act requires. The core library builds the B-B, B-T, B-LT and B-LTA levels.
 - **ETSI EN 319 102-1**: the validation procedure. The node reports its seal checks in its terms, including when a seal cannot be read.
 - **ETSI TS 119 612**: the EU trusted lists, which the node reads and verifies to check who issued a seal's certificate.
 - **RFC 5652** (CMS) and **RFC 3161** (time stamps): the structures underneath a CAdES seal.
@@ -39,9 +42,15 @@ Odal Node builds on published, open standards, so existing tools can read its pa
 - **ISO 3758**: care symbols on textile passports.
 - **IEC 62660-1**: named as a cycle-life test method a battery passport can cite.
 
-## Test-suite results
+## How the code is checked against them
 
-Where a standard has a test suite that someone else wrote and owns, `dpp-core` releases are run through it, and each result is published with the image that ran and the steps to reproduce it, in [dpp-interop](https://github.com/odal-node/dpp-interop). The first is the W3C VC-JOSE-COSE test suite, from the `dpp-core` 0.25.0 release. A result is a self-reported run of another party's suite, not a certification and not a claim of conformance.
+A specification read wrongly in our code would pass our own tests, so the output is also judged by software other people wrote from the same specification.
+
+- **On every change to `dpp-core`**, its CI runs what the library produces through independent implementations: EU DSS for JAdES signatures, two JOSE libraries and a COSE library for secured credentials, two SD-JWT libraries (one of them the EU Digital Identity Wallet's), an independent Token Status List implementation, GS1's own syntax engine for Digital Links, two JSON-LD processors, IDTA's test engines for Asset Administration Shell output, and the W3C's DID and VC-JOSE-COSE test suites. Each project is named, with what it checks, in the organisation's [credits](https://github.com/odal-node/.github/blob/main/CREDITS.md).
+- **On the node**, GS1's resolver test suite has been run against a node, and its requests are replayed in the engine's CI. Schemathesis sends requests generated from the API description to a running node every night and checks each answer against it.
+- **On each `dpp-core` release**, the test suites someone else wrote and owns are run against the released artifact, and each result is published with what ran and the steps to reproduce it, in [dpp-interop](https://github.com/odal-node/dpp-interop). The first is the W3C VC-JOSE-COSE test suite, from the `dpp-core` 0.25.0 release.
+
+A result is a self-reported run of another party's software or suite, not a certification and not a claim of conformance. Each repository's standards register says what it claims, and on what evidence.
 
 ## The six harmonised European passport standards
 

@@ -72,6 +72,7 @@ The ready-made images are not public yet, so the machine runs a clone of the eng
 
 - **From outside**: a simple uptime probe on the resolver's `/health`, and on a known passport.
 - **On the machine**: the metrics endpoint (loopback only) exports a `trust_mode` gauge per service: `0` stand-in, `1` sandbox, `2` real. Alert when any service drops below what you expect.
+- **Through the API**: the authenticated `GET /vault/api/v1/node/health` reports the outcomes of the node's own work that leave no other trace, and the registry-sync queue's pending, submitted, stalled and rejected counts. Its signals today are `signing` (signing a passport at publish) and `rulesetLoad` (reading the ruleset channel). Alert on a signal's `failing`, which says whether its latest outcome was a failure. The signals are kept in the database, so unlike the Prometheus counters they survive a restart.
 
 ## Read next
 

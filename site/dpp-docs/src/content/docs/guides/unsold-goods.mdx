@@ -13,32 +13,27 @@ The disclosure is about a company over a financial year, published on its own we
 
 ## Recording it
 
-The disclosure is many lines, not one figure: Art. 24(1) asks for the numbers per type or category of product, and separately per reason and destination.
+The node keeps one record per discard, not lines of the finished table: the yearly disclosure is a summary of the records, and the documents behind each record are what an authority asks to see.
 
 ```bash
-odal unsold-goods record --period 2026 --units 120 --kg 54.5 --category apparel \
-  --reason endOfSeason --destination donation --country DE
-odal unsold-goods list --period 2026
+odal unsold-goods record discard.json --passport <passport-id>
+odal unsold-goods attach <record-id> --kind deliveryDocumentation --file delivery.pdf
+odal unsold-goods missing <record-id>
+odal unsold-goods list --start 2026-01-01 --end 2026-12-31
 ```
 
-A node records each line today with:
+- **`record`** stores one discard from a JSON file written to the core library's `discard-record` schema: the date, the Combined Nomenclature codes, a description, the units and the weight, each with its estimate and packaging markers, the derogation relied on if any (Delegated Regulation (EU) 2026/296 Art. 2), the waste-treatment operation and the operator who received the goods. The node checks the file against that schema as sent and says what is wrong. Repeat `--passport` for each unit's passport the discard covers.
+- **`attach`** adds a document under an evidence kind, such as the delivery and reception documentation of Art. 24(2). Each document is stored once by its SHA-256, up to 25 MiB.
+- **`missing`** shows what a record still lacks, measured against the operator's enterprise size: a micro or small company is required to show nothing.
+- **`list`** gives a financial year's records, earliest discard first.
 
-- the financial year;
-- the number of units and their weight, both required, because Art. 24(1)(a) asks for the number and the weight;
-- a category (`apparel`, `footwear`, `homeTextile`, `accessories` or `other`);
-- the reason (`endOfSeason`, `qualityDefect`, `packagingDefect`, `overProduction`, `customerReturn` or `other`);
-- the destination (`donation`, `recycling`, `repurposing`, `supplierReturn` or `exemptDestruction`); `exemptDestruction` requires a justification naming the Art. 25 exemption, and every other destination refuses one;
-- the country of disposal.
+Records, their passport links and their documents cannot be edited or deleted once stored. The node does not decide whether a discard was lawful: a record with no derogation, or without a document, is stored, and `missing` reports it. When a unit's passport reaches end of life by destruction, `odal passport eol --discard-record <record-id>` names the record that documents it.
 
-The company is identified from the node's operator settings.
-
-<Aside type="caution" title="Not yet the 2026/2 format">
-Implementing Regulation (EU) 2026/2 prescribes a more detailed line: the category by customs (Combined Nomenclature) code, estimate and packaging markers on the figures, the reason drawn from the derogations of Delegated Regulation (EU) 2026/296, the shares by waste-treatment outcome, the company's European unique identifier, and the measures taken to prevent destruction. The core library models that format; the node's recording does not use it yet.
-</Aside>
+The same operations are on the API, under `/vault/api/v1/discard-records`. See the [API reference](/api).
 
 ## Publishing it
 
-The finished document a company publishes each year is not produced yet; it is on the [roadmap](https://odal-node.io/roadmap). The recorded lines are what that document will be built from.
+Implementing Regulation (EU) 2026/2 Annex I fixes the layout of the table a company publishes. The core library computes the table from the records and lays it out in that format. The node does not produce the finished document yet; it is on the [roadmap](https://odal-node.io/roadmap).
 
 ## Read next
 

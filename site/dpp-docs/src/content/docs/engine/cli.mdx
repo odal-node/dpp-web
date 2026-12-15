@@ -22,7 +22,7 @@ import { Aside } from "@astrojs/starlight/components";
 | `odal bootstrap` | Onboard the operator and mint the first API key |
 | `odal whoami` | What the configured API key actually is: its identity and scope |
 | `odal profile` | Named connection profiles for more than one node (`list`, `show`, `use`, `create`, `remove`, `rename`) |
-| `odal key` | API keys (`create`, `list`, `revoke`, `use`); a new key's secret is shown once |
+| `odal key` | API keys (`create`, `list`, `revoke`, `use`); a new key's secret is shown once. `odal key rotate` rotates the key the node signs with instead; see [Rotating the signing key](/engine/security#rotating-the-signing-key) |
 
 ## Your operator identity
 
@@ -59,10 +59,10 @@ See [Importing product data](/guides/import), [A passport's lifecycle](/guides/l
 
 | Command | What it does |
 |---|---|
-| `odal verify <id\|file>` | Check an evidence dossier against the node |
+| `odal verify <id\|file>` | Check an evidence dossier against the node, or locally with `--offline` |
 | `odal snapshot verify` | Check a continuity snapshot's signed time bound, when the node itself is unreachable |
 | `odal seal status` · `repair` | Sealing state, and a replacement seal for one that no longer verifies |
-| `odal registry` | EU registry sync status, operator-wide or per passport |
+| `odal registry` | EU registry sync status, operator-wide or per passport. `handle` records the registry's identifier for a submission whose answer was lost, after reading it back from the registry; `abandon` gives up on a registration the registry never accepted |
 | `odal credential issue` | Issue an access credential to a repairer, recycler or other holder of a legitimate interest |
 
 See [Proof files and verification](/guides/verification), [Electronic seals](/guides/seals) and [Access credentials](/guides/credentials).
@@ -77,7 +77,7 @@ See [Proof files and verification](/guides/verification), [Electronic seals](/gu
 | `odal ruleset reload` | Take the latest signed ruleset bundle now |
 | `odal webhook` | Signed outbound event deliveries (`list`, `add`, `test`, `remove`) |
 | `odal stats` | Operator-wide scan counts |
-| `odal unsold-goods` | Record and list lines of the unsold-goods disclosure |
+| `odal unsold-goods` | Discards of unsold consumer products: record one, attach its documents, list a year's records, and show what a record still lacks (`record`, `attach`, `list`, `missing`) |
 
 See [Product groups & plugins](/core/sectors), [Integrations and statistics](/guides/integrations) and [The unsold-goods disclosure](/guides/unsold-goods).
 

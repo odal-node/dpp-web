@@ -7,7 +7,22 @@ The core defines how a passport is signed and trusted. The engine runs that in p
 
 ## The signing key never leaves the node
 
-The operator's Ed25519 signing key is generated and held on their own infrastructure, encrypted at rest, and used inside the node process. The node signs passports itself, so there is no separate signing service and no key to hand over. Odal never holds the key; in a self-hosted deployment Odal has no access to the node at all. How the key is generated and protected is part of the core; see [Security & cryptography](/core/security) and [What Odal can and cannot see](/getting-started/what-odal-can-and-cannot-see).
+The operator's signing key is generated and held on their own infrastructure, encrypted at rest, and used inside the node process. It is an Ed25519 key unless `SIGNING_KEY_ALGORITHM` names an ECDSA one (ES256, ES384 or ES512) before the first key is made; see the [configuration reference](/engine/configuration#signing-key). The node signs passports itself, so there is no separate signing service and no key to hand over. Odal never holds the key; in a self-hosted deployment Odal has no access to the node at all. How the key is generated and protected is part of the core; see [Security & cryptography](/core/security) and [What Odal can and cannot see](/getting-started/what-odal-can-and-cannot-see).
+
+## Rotating the signing key
+
+An operator with an admin API key rotates the key the node signs with:
+
+```bash
+odal key rotate                    # a new key, under the current key's algorithm
+odal key rotate --algorithm es256  # or es384, es512, eddsa
+```
+
+The rotation archives the old key and installs the new one in a single write to the key store. The DID document then lists the new key first and the replaced one after it, each in its own JWK shape, so every passport signed before the rotation still verifies. Without `--algorithm` the new key keeps the current one's algorithm. Moving to an ECDSA key is one-way for the release that introduced it: a build from before it cannot open a key store that holds an EC key, even an archived one. Back up the key store before rotating. A rotation cannot be undone; pass `--idempotency-key <value>` so a retry after a lost answer does not rotate twice.
+
+**A compromised key** is handled differently: `odal key rotate --compromised` revokes the current key and installs its replacement in one write. The revoked key is removed from the DID document, so its existing proofs no longer verify against it, while an evidence dossier made earlier still verifies against the DID snapshot it carries. The operator then publishes a successor for each affected passport. The engine's production runbook gives the full procedure, in order: pausing writes, the inventory, the checks and the successors.
+
+ECDSA signatures are malleable: the same message has more than one valid signature. The node pins the signature it stored, where it matters: a component reference hashes the component's exact JWS, and a seal covers the passport's exact signature. A verifier you build that does not pin bytes should compare what was signed, not the signature.
 
 ## Access to the node
 
