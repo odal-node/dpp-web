@@ -10,9 +10,12 @@ The core is the regulatory library: the rules a compliant Digital Product Passpo
 Validate product data against its regulatory schema, sign it, and verify the signature, using only the published crates. It needs a Rust toolchain at least as new as the `rust-version` the crates declare.
 
 ```bash
+rustup update stable
 cargo new hello-dpp && cd hello-dpp
 cargo add dpp-domain dpp-crypto serde_json anyhow tempfile
 ```
+
+The first line matters. Each release needs a recent Rust, and with an older one `cargo add` takes an earlier release without saying so, which this example does not compile with.
 
 Replace `src/main.rs` with:
 
@@ -69,7 +72,7 @@ cargo run
 ```
 
 ```text
-valid against battery schema v2.10.0
+valid against battery schema v2.12.0
 signature verifies: true
 ```
 
@@ -79,7 +82,7 @@ The schema version is the newest one the installed `dpp-domain` embeds. The firs
 
 - **A definition of a passport**: its identity, who issued it, what it is made of, the product-group data the regulation requires, and the lifecycle it moves through. The exact shape is in the [code](https://github.com/odal-node/dpp-core), which is the authoritative reference.
 - **Validation**: a passport is checked against its product group's versioned schema and cross-field rules. This runs locally with no network and no services, and nothing leaves the machine.
-- **Signing and verification primitives**: Ed25519 and ECDSA (P-256, P-384, P-521) keys; JSON Web Signatures, COSE_Sign1 and JAdES seals from B-B to B-LTA; and the encrypted key store a node signs with, behind a key backend that can also be a service signing on request. Anyone can verify a passport on their own, without the issuer's systems and without Odal.
+- **Signing and verification primitives**: Ed25519 and ECDSA (P-256, P-384, P-521) keys; JSON Web Signatures, COSE_Sign1 and JAdES seals from B-B to B-LTA; and the encrypted key store a node signs with, behind a key backend that can also be a service signing on request. Anyone can verify a passport on their own, without the issuer's systems and without Odal. The library also checks who signed under `did:key`, for a signer without a website, and `did:webvh`, whose keys have a signed history; a node publishes `did:web`.
 - **A lifecycle**: draft, published, suspended, superseded, retired and end of life. Every transition is recorded, a published passport never returns to draft, and retirement and end of life are final, so a passport's history cannot be rewritten unnoticed.
 - **The EU instrument catalog**: which acts reach which product group, whether each requires a passport, and from when, with every date marked as read from the text or assumed. The website's [regulations page](https://odal-node.io/regulations) shows it.
 - **Access control**: which reader may see which part of a passport, and the verifiable credentials that prove a reader's role, secured as a JWT, an SD-JWT or with COSE. A passport can also be issued as an SD-JWT VC its holder presents in part, with an expiry and a Token Status List entry for revocation.
