@@ -11,9 +11,11 @@ When a passport is published, the validated data is signed as a JSON Web Signatu
 
 ## The issuer's domain is the trust root
 
-A signature is only useful if you know whose key made it. The core uses `did:web` for identity: the issuer publishes their public key as a small document at a fixed address on their own domain (`/.well-known/did.json`). Verifying a passport is then an ordinary web lookup: fetch the issuer's key and check the signature.
+A signature is only useful if you know whose key made it. A node uses `did:web` for identity: the issuer publishes their public key as a small document at a fixed address on their own domain (`/.well-known/did.json`). Verifying a passport is then an ordinary web lookup: fetch the issuer's key and check the signature.
 
 Trust comes from DNS and HTTPS, the same infrastructure that secures the issuer's website. There is no blockchain, no central authority that has to stay online, and no role for Odal in verification. The signature proves **authenticity** (the named issuer signed it), **integrity** (it has not been altered) and **binding** (it refers to the specific product). It does not prove that the issuer's figures are *correct*. The core proves who said what; it cannot check whether it is true.
+
+The core library also reads two other kinds of identity. A `did:key` is the public key itself, so it needs no website, but a new key is a new identity. A `did:webvh` keeps a signed history of its keys, so a key can be replaced and an address can move. Neither proves who the signer is, and a node does not publish them yet.
 
 ## Rotating keys
 
