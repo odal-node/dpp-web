@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Odal Node API
-  version: 0.17.0
+  version: 0.18.0
   description: |
     The HTTP API of a self-hosted Odal Node: create, validate, sign, publish and
     serve EU Digital Product Passports. Pre-production: the API can still change
@@ -65,6 +65,8 @@ tags:
     description: 'Signed product group plugin installation: verify, persist, hot-swap (admin-only).'
   - name: Ruleset
     description: The signed, versioned ruleset channel. Re-read it and hot-swap a verified bundle without a node restart (admin-only).
+  - name: Signing key
+    description: The key the node signs passports with, not an API key. Routine rotation keeps the old key published; compromise rotation revokes it and removes it from the DID document (admin-only).
   - name: Node
     description: Node setup state, and what credential the caller presented. `/whoami` reports only what the request already carried; it is not a lookup.
   - name: Public (Vault)
@@ -121,6 +123,7 @@ paths:
                 productIdentifier:
                   scheme: gs1
                   gtin: '09506000134352'
+                batteryType: industrial
                 batteryChemistry: LFP
                 nominalVoltageV: 48
                 nominalCapacityAh: 100
@@ -133,6 +136,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PassportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -165,6 +170,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/dpp/validate:
@@ -230,6 +237,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -243,6 +252,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/dpps:
@@ -265,6 +276,7 @@ paths:
           in: query
           schema:
             type: string
+            pattern: ^[^\u0000]*$
           description: Free-text search across productName, batchId, manufacturer.name
         - name: status
           in: query
@@ -274,19 +286,25 @@ paths:
           in: query
           schema:
             type: string
+            pattern: ^[^\u0000]*$
           description: Exact match on the facility identifier stamped on the passport (see GET /facilities).
         - name: limit
           in: query
+          description: Maximum results to return (default 20, capped at 100).
           schema:
             type: integer
-            minimum: 1
-            maximum: 100
+            format: int64
+            minimum: 0
+            maximum: 4294967295
             default: 20
         - name: skip
           in: query
+          description: Offset into the result set (default 0).
           schema:
             type: integer
+            format: int64
             minimum: 0
+            maximum: 4294967295
             default: 0
       responses:
         '200':
@@ -295,6 +313,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PassportListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /vault/api/v1/dpp/by-identity:
@@ -317,6 +337,7 @@ paths:
           required: true
           schema:
             type: string
+            pattern: ^[^\u0000]*$
             example: battery
         - name: identifier
           in: query
@@ -327,12 +348,14 @@ paths:
             link for scheme 2, the DID for scheme 3.
           schema:
             type: string
+            pattern: ^[^\u0000]*$
             example: '09506000134352'
         - name: batchId
           in: query
           required: false
           schema:
             type: string
+            pattern: ^[^\u0000]*$
       responses:
         '200':
           description: The matching DPP record.
@@ -340,6 +363,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PassportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -378,12 +403,20 @@ paths:
           $ref: '#/components/responses/NotFound'
     put:
       operationId: updateDpp
-      summary: Update a DPP
+      summary: Update a draft DPP
       description: |
-        JSON merge-patch on a `draft` or `active` DPP.
-        The request body is a free-form JSON object; only supplied
-        fields are changed. Returns `409 Conflict` if the DPP is
-        `suspended` or `retired`.
+        Change fields of a `draft`. The request body is a free-form JSON object;
+        only supplied fields are changed, and each one is replaced as a whole. This
+        is not a JSON merge-patch: a supplied `productGroupData` takes the place of
+        the stored one, and a fact it leaves out is gone. Send all of it.
+
+        Returns `409 Conflict` if the DPP is in any other state. A published DPP is
+        corrected with `POST /vault/api/v1/dpp/{dppId}/amend`.
+
+        `productGroupData.batteryStatus: waste` is refused with `422`. This node
+        release does not expose the versioned `lifeStatus` waste-transition route.
+        The transfer route accepts reason `wasteHandover` for the responsibility
+        handover, but does not change either status.
       tags:
         - DPP Management
       security:
@@ -402,12 +435,19 @@ paths:
             schema:
               type: object
               description: |
-                Free-form merge-patch. Supply only the fields being changed.
+                The fields being changed. Each one replaces the stored value as a
+                whole, `productGroupData` included: send all of it, not only the fact
+                that changes.
 
                 `carrierSerial` is fixed when the passport is created. A value other
                 than the serial the passport prints is refused with `422` naming
                 `/carrierSerial`, not ignored, because it is what the label carries.
                 The same value is accepted.
+
+                `productGroupData.batteryStatus: waste` is refused with `422`. This
+                node release does not expose the versioned `lifeStatus` transition
+                route. The transfer route accepts reason `wasteHandover` for the
+                handover, but does not change either status.
       responses:
         '200':
           description: Updated DPP record.
@@ -425,6 +465,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/dpp/{dppId}/history:
@@ -574,6 +616,9 @@ paths:
         record's own `derivedFrom` edges do not support: a unit claiming
         `remanufactured` whose only edge says `repurposing`, or an `original` that
         claims a predecessor at all.
+
+        For battery data, `battery.status_mismatch` reports when `lifeStatus` and
+        `productGroupData.batteryStatus` differ or only one is stated.
 
         The status is stored and then checked rather than derived from the edges.
         Regulation (EU) 2023/1542 Art. 77(7) permits several predecessors with
@@ -736,6 +781,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/dpp/{dppId}/seal/repair:
     post:
       operationId: repairDppSeal
@@ -843,6 +890,18 @@ paths:
         When `sealingConfigured` is `false` no seal provider is selected, so
         every count is `0` because this node has no outbox, not because it has
         nothing outstanding.
+
+        `trustedListCoverage` reports the trusted-list scope used by per-passport
+        issuer qualification. It is returned even when sealing is not configured:
+        externally issued seals may still be held and inspected. Its `state` is
+        defined on `TrustedListCoverageState`. Per-passport qualification returns
+        the same coverage object.
+
+        `trustedListAnchor` says whether the trust anchor those lists are verified
+        through is still up to date. Watch it: the anchor is part of the software,
+        so when `freshness` is `superseded` the remedy is a newer release, installed
+        before the old certificates stop being used. That can be 15 days after the
+        change.
       tags:
         - DPP Management
       security:
@@ -893,6 +952,17 @@ paths:
         `legalName` or `country` is not configured. Nothing is defaulted, because a
         published passport is corrected by a successor and not an edit. Any other
         product group publishes without one.
+
+        Refused with `409` when another request changed the passport while this one
+        was signing: a retirement, an end of life, an edit or another publish.
+        Nothing is written then, so read the passport again and decide.
+
+        A battery passport whose `productGroupData.batteryStatus` is `waste` is
+        refused with `422`, including a legacy draft written before that value was
+        refused on create and update. This node release does not expose the versioned
+        `lifeStatus` waste-transition route. The transfer route accepts reason
+        `wasteHandover` for the responsibility handover, but does not change either
+        status.
       tags:
         - DPP Lifecycle
       security:
@@ -955,14 +1025,37 @@ paths:
         identical to the predecessor's, since those are read from the schema
         version's own annotations.
 
+        The final serialized successor response is limited to 64 MiB so it can be
+        recorded for idempotent replay. A larger response returns `422` before the
+        successor is published or the predecessor is changed.
+
+        `patch.productGroupData.batteryStatus: waste` is refused with `422`. This
+        node release does not expose the versioned `lifeStatus` waste-transition
+        route. The transfer route accepts reason `wasteHandover` for the
+        responsibility handover, but does not change either status.
+
         Emits `dpp.passport.published` for the successor and
         `dpp.passport.superseded` for the predecessor.
+
+        **Retry with an `Idempotency-Key`.** If the first response is lost, resend
+        the same key and byte-identical body within 24 hours. When the outcome was
+        recorded, the node replays the original `201` and successor, with
+        `Idempotency-Replayed: true`, instead of trying to amend the now-superseded
+        predecessor again.
+
+        A committed amend whose outcome could not be recorded cannot be replayed.
+        The claim lease eventually expires, but that only releases the key; it does
+        not reconstruct the missing response. A retry may then reach the handler and
+        receive `409` because the predecessor is already superseded. In that
+        recovery case, read `GET /vault/api/v1/dpp/{dppId}/history` and follow its
+        `successorId`; do not assume that every lost response was recorded.
       tags:
         - DPP Lifecycle
       security:
         - BearerApiKey: []
         - BasicAuth: []
       parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
         - name: dppId
           in: path
           required: true
@@ -993,7 +1086,43 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: |
+            One of three conflicts, told apart by the problem document.
+
+            **An earlier attempt carrying this `Idempotency-Key` is still running.**
+            Returned instead of letting a duplicate execute alongside it. Retry
+            shortly with the same key and the same body; `Retry-After` carries the
+            suggested delay. A claim left behind by a process that died mid-request
+            is reclaimed automatically after 60 seconds, so this can never wedge a
+            key permanently.
+
+            **The predecessor is not published.** The problem detail says only a
+            published DPP can be amended; drafts are edited in place, and a
+            suspended, retired, superseded or deactivated DPP cannot be superseded.
+            A committed amend whose outcome was not recorded can also leave the
+            predecessor superseded; read its history and follow `successorId` to
+            recover the committed successor.
+
+            **The successor is published and the predecessor was not superseded.**
+            Another request suspended or ended the predecessor while the successor was
+            being published. The detail names the successor, which is live. Do not
+            amend again, which would publish another one: finish with
+            `POST /vault/api/v1/dpp/{dppId}/supersede` once the predecessor is
+            `active`, or suspend the successor.
+          headers:
+            Retry-After:
+              description: |
+                Present for an identical keyed request that is still in flight; its
+                value suggests when to retry.
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/dpp/{dppId}/supersede:
@@ -1060,6 +1189,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/dpp/{dppId}/suspend:
@@ -1106,6 +1237,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /vault/api/v1/dpp/{dppId}/retire:
     post:
       operationId: retireDpp
@@ -1166,6 +1301,9 @@ paths:
         and the free-text `{"category": ...}` of earlier releases, are refused
         with `422` before anything is written. The status is terminal, so a
         lawful basis that does not exist would otherwise stay on the record.
+        For a battery, `reason.kind: recycled` is accepted only when `lifeStatus`
+        is `waste` or the transfer chain holds a completed `wasteHandover`; otherwise
+        the request is refused with `422`. Other product groups are unaffected.
       tags:
         - DPP Lifecycle
       security:
@@ -1200,9 +1338,11 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: |
-            A declaration refused, with the passport unchanged, for one of four
+            A declaration refused, with the passport unchanged, for one of five
             reasons, each named in the `errors` member:
 
             - `/unsold`: the request does not say whether the product was an
@@ -1217,6 +1357,8 @@ paths:
             - `/materialRecovery`: the value holds a number dpp-core cannot hash
               exactly, such as an integer too large for a double to hold, so the
               declaration could not be chained into the audit trail.
+            - `/reason/kind`: a battery is declared recycled without either
+              `lifeStatus: waste` or a completed `wasteHandover` in its transfer chain.
 
             A name that is not one of the points is not a derogation and fails as
             the body is read.
@@ -1232,6 +1374,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/dpp/{dppId}/transfer/initiate:
     post:
       operationId: initiateDppTransfer
@@ -1291,8 +1435,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/dpp/{dppId}/transfer/accept:
     post:
       operationId: acceptDppTransfer
@@ -1355,6 +1503,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/dpp/{dppId}/transfer/reject:
     post:
       operationId: rejectDppTransfer
@@ -1428,6 +1578,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/dpp/{dppId}/transfer/cancel:
     post:
       operationId: cancelDppTransfer
@@ -1499,6 +1651,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/dpp/{dppId}/evidence:
     post:
       operationId: generateDppEvidence
@@ -1554,6 +1708,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     get:
       operationId: listDppEvidence
       summary: List stored evidence dossiers for a passport
@@ -1697,6 +1853,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: '`field` is not one the passport''s product group schema marks as able to hold personal data (the detail lists the ones it marks), or `content` is `null`. A body that is JSON but not the object described here is also `422`, and text that is not JSON at all is `400`.'
           content:
@@ -1795,14 +1953,18 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/evidence/{id}/verify:
     post:
       operationId: verifyStoredEvidenceDossier
       summary: Verify a stored dossier
       description: |
         An integrity check against the stored dossier's own signatures and
-        hash chains. A tamper is still a `200` response: the report's
-        `checks` name which check failed.
+        hash chains, and a comparison of the signing keys with the issuer's DID
+        document (`issuer_key`). A tamper is still a `200` response: the report's
+        `checks` name which check failed. A dossier signed with a key that was
+        revoked since fails `issuer_key`.
 
         A dossier whose transfer chain dpp-core refuses to read is reported the
         same way: the `transfer_chain` check fails, naming the passport and the
@@ -1845,6 +2007,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/evidence/verify:
     post:
       operationId: verifyUploadedEvidenceDossier
@@ -1852,6 +2016,12 @@ paths:
       description: |
         Same checks as the stored-dossier verify endpoint, run against an uploaded
         document instead.
+
+        `issuer_key` compares the keys that signed the document with the issuer's DID
+        document: this node's own when the dossier is in its name, otherwise the one
+        at the address the issuer's DID names. When that cannot be read the check is
+        `unconfirmed` and the dossier is not verified, though no check failed. The
+        address is asked only once the document has been read as a dossier.
 
         A `transferChain` member that dpp-core refuses to read is a failed
         `transfer_chain` check in a `200` report, naming the passport and the
@@ -1932,6 +2102,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /vault/api/v1/dpp/{dppId}/registry/handle:
     post:
       operationId: recordDppRegistryHandle
@@ -2028,6 +2200,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: |
             The handle was not recorded because it was not shown to be this
@@ -2151,6 +2325,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: |
             The registry could not be shown to hold nothing for the passport, so the
@@ -2233,8 +2409,9 @@ paths:
           description: Trailing window in days (default 30, clamped to 1..=730).
           schema:
             type: integer
-            minimum: 1
-            maximum: 730
+            format: int64
+            minimum: -9223372036854776000
+            maximum: 9223372036854776000
             default: 30
       responses:
         '200':
@@ -2268,8 +2445,9 @@ paths:
           description: Trailing window in days (default 30, clamped to 1..=730).
           schema:
             type: integer
-            minimum: 1
-            maximum: 730
+            format: int64
+            minimum: -9223372036854776000
+            maximum: 9223372036854776000
             default: 30
       responses:
         '200':
@@ -2278,6 +2456,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OperatorScanStats'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /vault/api/v1/operator:
@@ -2342,6 +2522,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /vault/api/v1/facilities:
     get:
       operationId: listFacilities
@@ -2396,12 +2580,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Facility'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/IdempotentRequestInFlight'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/facilities/{id}:
@@ -2516,7 +2704,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/OperatorIdentifier'
+                  $ref: '#/components/schemas/OperatorIdentifierRecord'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2551,13 +2739,17 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OperatorIdentifier'
+                $ref: '#/components/schemas/OperatorIdentifierRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/IdempotentRequestInFlight'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/operator-identifiers/{id}:
@@ -2715,12 +2907,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CreatedApiKeyResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/IdempotentRequestInFlight'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/api-keys/{id}:
@@ -2849,6 +3045,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/IdempotentRequestInFlight'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: |
             The request cannot produce a usable credential: an authority role, or a
@@ -3041,6 +3239,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/IdempotentRequestInFlight'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: |
             The record cannot be stored: `record` does not match dpp-core's
@@ -3222,6 +3422,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ObligationsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -3291,12 +3493,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CreatedWebhookResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/IdempotentRequestInFlight'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/ValidationError'
   /vault/api/v1/webhooks/{id}:
@@ -3493,6 +3699,96 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '503':
           description: 'The channel could not be read at all: the bundle file is missing or unreadable, or what arrived was not a bundle. Transport-level; retry once the drop is fixed.'
+  /vault/api/v1/signing-key/rotate:
+    post:
+      operationId: rotateSigningKey
+      summary: Rotate the node's signing key
+      description: |
+        Replaces the key this node signs passports and access credentials with.
+        **This is the node's signing key, not an API key.** API keys (`/api-keys`)
+        are untouched and keep working.
+
+        By default this is a routine rotation: the current key is archived, not
+        revoked, and the new one is installed in one write. The DID document lists the
+        new key first and the archived keys after it, each in its own JWK shape. Earlier
+        signatures continue to verify.
+
+        Set `compromised` to `true` for a compromise response. The current key is
+        revoked and a fresh key is installed atomically; revoked keys are omitted from
+        the DID document, and signatures made by them do not verify against the current
+        document. The new key keeps the current algorithm, so `algorithm` must be
+        omitted. A signature made while either rotation lands names the key that made
+        it.
+
+        A proof or dossier captured before compromise may still verify against an old
+        DID document embedded in that file. That proves consistency with the old
+        snapshot, not current key validity. Fetch the current DID document when
+        checking whether a compromised key is still trusted.
+
+        `algorithm` is `EdDSA`, `ES256`, `ES384` or `ES512`. Absent, the new key has
+        the algorithm of the key it replaces, so a node that never chose another one
+        stays on Ed25519. An algorithm not listed here is refused with `422`. `ES256`
+        is the one every verifier is expected to support; `ES512` (P-521) is not
+        verified everywhere, so it suits a deployment whose policy requires it.
+
+        **Choosing an EC algorithm is one-way for this release.** Once the key store
+        holds an EC key, even an archived one, a build from before dpp-core 0.25.0
+        refuses to open it, so the node cannot be rolled back to one. Back up the key
+        store first. `keyStoreHoldsEcKey` in the answer says whether the store now holds
+        one.
+
+        **Send an `Idempotency-Key` with the first request.** A rotation cannot be
+        undone, and a retry without a key rotates again. A retry under the same key within 24 hours replays the
+        first answer, if the node recorded it. Past 24 hours, under a key added only
+        on the retry, or a minute after a rotation whose answer the node could not
+        record (it logs that a retry may duplicate), the retry is a new request and
+        rotates again: read the DID document first.
+
+        Requires an admin-scoped key.
+      tags:
+        - Signing key
+      security:
+        - BearerApiKey: []
+        - BasicAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RotateSigningKeyRequest'
+      responses:
+        '200':
+          description: The key was rotated; the node signs with the new one from now on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RotatedSigningKey'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/IdempotentRequestInFlight'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          description: The algorithm is not one this node offers, a compromise rotation also names an algorithm, or the body names a member the route does not take or gives a field the wrong type. The key is unchanged.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '501':
+          description: 'This deployment holds no signing key of its own to rotate: the standalone vault signs through the identity service, which rotates its own key.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /vault/api/v1/node/state:
     get:
       operationId: getNodeState
@@ -3693,6 +3989,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 14
+            maxLength: 14
+            pattern: ^[0-9]{14}$
             description: GS1 GTIN-14 (14 digits, mod-10 check digit).
             example: '09506000134352'
         - name: batch
@@ -3701,6 +4000,7 @@ paths:
           description: The label's AI 10 value, the batch or lot.
           schema:
             type: string
+            pattern: ^[^\u0000]*$
           example: LOT-2026-A
         - name: serial
           in: query
@@ -3708,6 +4008,7 @@ paths:
           description: The label's AI 21 value, the serial.
           schema:
             type: string
+            pattern: ^[^\u0000]*$
           example: 3a9c1e0b7d2f4a6c8e10
         - name: schema_view
           in: query
@@ -3725,6 +4026,8 @@ paths:
                 oneOf:
                   - $ref: '#/components/schemas/RedactedPassportResponse'
                   - $ref: '#/components/schemas/SchemaViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '410':
@@ -3956,12 +4259,18 @@ paths:
       responses:
         '204':
           description: Batch ingested.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/IdempotentRequestInFlight'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /integrator/api/v1/product-groups:
     get:
       operationId: listProductGroups
@@ -4137,6 +4446,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 5
+            maxLength: 33
+            pattern: ^v?(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})$
             example: 2.6.0
       responses:
         '200':
@@ -4198,8 +4510,8 @@ paths:
         (`notInUseTemperatureMinC`/`MaxC`), and a semicolon-delimited list
         (`componentPartNumbers`).
 
-        `?format=xlsx` returns 501 (download the CSV and open it in a spreadsheet
-        app). Unauthenticated.
+        Any format other than `csv`, including `xlsx`, returns 406. Download the
+        CSV and open it in a spreadsheet app if needed. Unauthenticated.
       tags:
         - Integrator
       security: []
@@ -4221,11 +4533,11 @@ paths:
             example: battery-ev
         - name: format
           in: query
+          description: CSV only; other formats return 406 Not Acceptable.
           schema:
             type: string
             enum:
               - csv
-              - xlsx
             default: csv
       responses:
         '200':
@@ -4234,14 +4546,20 @@ paths:
             text/csv:
               schema:
                 type: string
+        '400':
+          description: The query parameters are malformed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '404':
           description: No template for this product group.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '501':
-          description: XLSX export not yet implemented.
+        '406':
+          description: The requested format is unsupported; CSV is the only available format.
           content:
             application/problem+json:
               schema:
@@ -4264,6 +4582,12 @@ paths:
         category is carried by the row's own `batteryType` column rather than being
         a product group of its own. An operator who downloads `battery-ev` can post
         it back to `battery-ev` without translating the name.
+
+        A battery row with `batteryStatus: waste` is rejected with a row-addressed
+        validation error, on both dry-run and apply. This node release does not
+        expose the versioned `lifeStatus` waste-transition route. The transfer route
+        accepts reason `wasteHandover` for the responsibility handover, but does not
+        change either status.
 
         - ≤ 100 valid rows → processed synchronously, `200` with results.
         - `> 100` valid rows → an async job is queued, `202` with a `jobId`.
@@ -4296,6 +4620,7 @@ paths:
                 file:
                   type: string
                   format: binary
+                  minLength: 1
                   description: CSV or XLSX file.
                 mode:
                   type: string
@@ -4404,7 +4729,9 @@ paths:
       summary: Sign a payload (internal, mTLS)
       description: |
         Signs a base64-encoded canonical-JSON payload with the operator's
-        Ed25519 key (auto-provisioned on first use). Returns a compact JWS.
+        key, auto-provisioned on first use (Ed25519 unless the request names an
+        alternative offered algorithm).
+        Returns a compact JWS.
         Service-to-service only: gated by mTLS (`CN=odal-vault`).
       tags:
         - Identity (internal)
@@ -4467,9 +4794,11 @@ paths:
       operationId: internalRotateKey
       summary: Rotate an operator signing key (internal, mTLS)
       description: |
-        Archives the current key (so prior signatures still verify), generates
-        a new primary key, and rebuilds the DID document. Service-to-service
-        only: gated by mTLS (`CN=odal-vault`).
+        By default, archives the current key so prior signatures still verify. With
+        `compromised: true`, revokes it and installs a new primary key in the same
+        write; the new key keeps the current algorithm and the revoked key is omitted
+        from the rebuilt DID document. Service-to-service only: gated by mTLS
+        (`CN=odal-vault`).
       tags:
         - Identity (internal)
       security:
@@ -4647,17 +4976,19 @@ paths:
                 description: Consumer-facing withdrawal page.
         '500':
           description: |
-            The HTML view could not be rendered. Only the HTML door produces this;
-            the data doors have no rendering step to fail.
+            The Asset Administration Shell environment could not be built from this
+            passport. Only that representation produces this; the others need no
+            projection.
           content:
-            text/html:
+            application/problem+json:
               schema:
-                type: string
+                $ref: '#/components/schemas/Problem'
         '502':
           description: |
-            The vault this resolver fronts could not be read. Deliberately not
-            `404`: the identifier may be perfectly good, so a consumer should
-            retry rather than conclude the product has no passport.
+            The vault this resolver fronts could not be reached, failed, or gave an
+            answer that could not be read. Deliberately not `404`: the identifier
+            may be perfectly good, so a consumer should retry rather than conclude
+            the product has no passport.
           content:
             application/problem+json:
               schema:
@@ -5859,7 +6190,7 @@ components:
             - $ref: '#/components/schemas/ResponsibleOperatorSnapshot'
           description: |-
             Who is answerable for this product and under which law (Regulation (EU) 2024/1781 Annex III(k)). Frozen at publish for the same reason as `operatorIdentifier`: published content is covered by the signature over it, so a later transfer mints a new version rather than rewriting this one.
-            The role and legal basis are what the operator stated, for the node (`PATCH /operator`, `responsibility`) or with the passport when it was created, and are never defaulted. Everything else is the operator's own, read from the node again at publish. **Absent** when none was stated: a product group whose passport obligation is live is refused at publish without one, and any other publishes without it.
+            The role and legal basis are what the operator stated, for the node (`PATCH /operator`, `responsibility`) or with the passport when it was created, and are never defaulted. At publish, an existing statement that names another node is retained as stated. If it names this node, its role and legal basis are retained while the other operator details are read from this node's configuration. **Absent** when none was stated: a product group whose passport obligation is live is refused at publish without one, and any other publishes without it.
         facility:
           allOf:
             - $ref: '#/components/schemas/FacilitySnapshot'
@@ -6006,9 +6337,13 @@ components:
       properties:
         name:
           type: string
+          minLength: 1
+          pattern: ^(?=[\s\S]*\S)[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]+$
           example: EcoTech GmbH
         address:
           type: string
+          minLength: 1
+          pattern: ^(?=[\s\S]*\S)[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]+$
           example: Hauptstraße 1, 10115 Berlin
         registeredTradeName:
           type:
@@ -6103,6 +6438,12 @@ components:
         product group's versioned JSON schema. Product groups include `battery`, `textile`,
         `steel`, `aluminium`, `tyre`, `electronics`, and others.
 
+        For battery data, `batteryStatus: waste` is refused on create, draft update,
+        amendment, import, and publish (including legacy drafts). This node release
+        does not expose the versioned `lifeStatus` waste-transition route. The transfer
+        route accepts reason `wasteHandover` to record the responsibility handover, but
+        does not change either status.
+
         The tag is **open**. A product group this build does not model round-trips its
         tag and payload verbatim instead of failing to parse, so a group added to the
         catalog does not require a client release. That is why the server does not
@@ -6110,6 +6451,33 @@ components:
         compile time.
       required:
         - productGroup
+      allOf:
+        - if:
+            properties:
+              productGroup:
+                const: battery
+            required:
+              - productGroup
+          then:
+            required:
+              - batteryType
+            properties:
+              batteryType:
+                type: string
+                minLength: 1
+        - if:
+            properties:
+              productGroup:
+                const: toy
+            required:
+              - productGroup
+          then:
+            required:
+              - ageGroup
+            properties:
+              ageGroup:
+                type: string
+                minLength: 1
       discriminator:
         propertyName: productGroup
       properties:
@@ -6122,10 +6490,12 @@ components:
         productIdentifier:
           scheme: gs1
           gtin: '09506000134352'
+        batteryType: industrial
         batteryChemistry: LFP
         nominalVoltageV: 48
         nominalCapacityAh: 100
         expectedLifetimeCycles: 3000
+        batteryStatus: original
         co2ePerUnitKg: 45.2
     PassportRef:
       type: object
@@ -6564,6 +6934,8 @@ components:
       properties:
         productName:
           type: string
+          minLength: 1
+          pattern: ^(?=[\s\S]*\S)[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]+$
           description: Human-readable product name. Must not be blank.
           example: EcoCell Pro 48V
         productGroup:
@@ -6594,7 +6966,9 @@ components:
             Supplied here as a scalar and stored as a `RepairabilityScore` object, so the value echoed back on `PassportResponse` is `{ "overall": … }` rather than the bare number sent.
           example: 7.5
         productGroupData:
-          description: Optional at create; an explicit `null` is accepted and equivalent to omitting it. Publish validates it only when present.
+          description: |-
+            Optional at create; an explicit `null` is accepted and equivalent to omitting it. Publish validates it only when present.
+            For a battery, `batteryStatus: waste` is refused. This node release does not expose the versioned `lifeStatus` waste-transition route. The transfer route accepts reason `wasteHandover` to record the responsibility handover, but does not change either status.
           anyOf:
             - $ref: '#/components/schemas/ProductGroupData'
             - type: 'null'
@@ -6617,10 +6991,13 @@ components:
             Art. 8 minimum recycled shares apply.
           example: '2026-03-14'
         schemaVersion:
-          type: string
+          type:
+            - string
+            - 'null'
+          pattern: ^(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})$
           description: |
             Product group schema version. Optional, and the only accepted value is the
-            product group's **current** version: omitting it is equivalent. Any other
+            product group's **current** version: omitting it or sending `null` is equivalent. Any other
             value is rejected with `422`.
 
             It is not the caller's to choose: the stored version selects the
@@ -6629,7 +7006,7 @@ components:
             the rest to public. The body is validated against the current schema
             in either case, so a differing declaration is already false about the
             body it accompanies.
-          example: 2.6.0
+          example: 2.10.0
         derivedFrom:
           type: array
           items:
@@ -6643,11 +7020,11 @@ components:
 
             Orthogonal to `status`, which is the *publication* lifecycle: a `repurposed` unit's passport is `active` like any other. Omit it for any product group but battery: only Reg. (EU) 2023/1542 defines this vocabulary, and a textile passport asserting `original` would be borrowing a battery term for a question its own instrument does not ask. Sending it for another product group is refused.
 
-            **This is the only way to set it.** `lifeStatus` is protected from patching, because it is part of a body that gets signed and rewriting it after publication would change what a proof covers.
+            **This is the only way to set it in this release.** `lifeStatus` is protected from patching, because it is part of a body that gets signed and rewriting it after publication would change what a proof covers.
 
-            **`waste` is refused here.** The other four describe how a unit came to be, and Art. 77(7) makes each operation produce a *new* passport, so a repurposed unit is created as `repurposed`. `waste` is the one value that happens to a record which continues, and under that article's second subparagraph it moves responsibility as well, so it belongs to a versioning event on the passport becoming waste rather than to the creation of a new one.
+            **`waste` is refused here.** The other four describe how a unit came to be, and Art. 77(7) makes each operation produce a *new* passport, so a repurposed unit is created as `repurposed`. `waste` is the one value that happens to a record which continues, and under that article's second subparagraph it moves responsibility as well, so it belongs to a versioning event on the passport becoming waste rather than to the creation of a new one. This release does not yet expose that versioning operation.
 
-            Omitting it is lawful everywhere. For a battery it reads as *not stated* rather than *not applicable*, and publish does not refuse it: the lint result says so instead, because a default would put a claim about a unit onto a record that is about to be signed.
+            Omitting it is lawful everywhere. For a battery it reads as *not stated* rather than *not applicable*. If `productGroupData.batteryStatus` is stated, lint reports the mismatch, including when `lifeStatus` is omitted; the node does not infer a value that would make a claim about a unit it is about to sign.
         responsibility:
           allOf:
             - $ref: '#/components/schemas/OperatorResponsibility'
@@ -6738,6 +7115,23 @@ components:
       required:
         - reason
       description: Request body for declaring a passport end-of-life.
+      allOf:
+        - if:
+            properties:
+              reason:
+                properties:
+                  kind:
+                    const: destroyed
+                required:
+                  - kind
+            required:
+              - reason
+          then:
+            required:
+              - unsold
+            properties:
+              unsold:
+                type: boolean
       properties:
         reason:
           $ref: '#/components/schemas/DeactivationReason'
@@ -6746,6 +7140,7 @@ components:
             - boolean
             - 'null'
           description: 'Whether the product was an unsold consumer product, which a passport does not record. Required with a `destroyed` reason (`422` otherwise): with the operator''s `enterpriseSize` it decides whether the ESPR Art. 25(1) ban reaches the product, and so whether the destruction cites a derogation.'
+          example: false
         discardRecordId:
           type:
             - string
@@ -7150,7 +7545,10 @@ components:
           type:
             - string
             - 'null'
-          description: Compact JWS from the outgoing operator, authorising the handover.
+          description: |
+            Compact JWS over the handover's terms, authorising it for the outgoing
+            operator. The hosting node signs it with its own key, so it is verified
+            against the node's DID document and not against `fromOperator.did`.
         nodeAcceptanceAttestation:
           type:
             - string
@@ -7189,6 +7587,9 @@ components:
       properties:
         did:
           type: string
+          minLength: 9
+          maxLength: 2048
+          pattern: ^did:web:[!-~]+$
           example: did:web:acme.example.com
         name:
           type: string
@@ -7250,6 +7651,8 @@ components:
         - preparerForReuse
         - repairer
         - recycler
+        - producerResponsibilityOrganisation
+        - wasteManagementOperator
     ResponsibilityBasis:
       description: |-
         Which law makes an operator the responsible one.
@@ -7421,7 +7824,7 @@ components:
           description: 'Stated, not implied: this node did not cryptographically validate the CAdES. A detached CAdES must be checked by an independent AdES validator against the EU Trusted List.'
     SealSummaryResponse:
       type: object
-      description: 'Operator-wide sealing state. Read `sealingConfigured` first: when it is false every count is `0` because this node has no outbox, **not** because nothing is outstanding.'
+      description: 'Operator-wide sealing state. Read `sealingConfigured` first: when it is false every count is `0` because this node has no outbox, **not** because nothing is outstanding. `trustedListCoverage` and `trustedListAnchor` are reported independently, including when sealing is not configured, because the node may still hold externally issued seals whose qualification depends on these lists.'
       required:
         - unsealedPublished
         - unsealedTerminal
@@ -7429,6 +7832,8 @@ components:
         - sealed
         - exhausted
         - sealingConfigured
+        - trustedListCoverage
+        - trustedListAnchor
       properties:
         unsealedPublished:
           type: integer
@@ -7476,6 +7881,10 @@ components:
             A different question from the per-passport `origin`, and neither substitutes for the other: this describes the backend running now, that describes the certificate inside one stored seal. A node moved from a local backend to a QTSP last week reports `live` here and `selfIssued: true` on everything sealed before the move, and both are correct.
 
             Null on a deployment that resolved no seal port at all. That is **not** `ghost`: a port nobody wired and a port that landed on a placeholder are different states, and only the second blocks a production boot.
+        trustedListCoverage:
+          $ref: '#/components/schemas/TrustedListCoverage'
+        trustedListAnchor:
+          $ref: '#/components/schemas/TrustedListAnchor'
     SealDeclarer:
       type: object
       description: |
@@ -7565,6 +7974,7 @@ components:
         - publicView
         - didDocuments
         - auditEntries
+      additionalProperties: false
       properties:
         manifest:
           $ref: '#/components/schemas/DossierManifest'
@@ -7584,10 +7994,19 @@ components:
           items:
             $ref: '#/components/schemas/PassportAuditEntry'
         transferChain:
-          type:
-            - object
-            - 'null'
+          anyOf:
+            - $ref: '#/components/schemas/EvidenceTransferChain'
+            - type: 'null'
           description: Present iff the passport has ever changed responsible operator.
+        earlierTransferChains:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceTransferChain'
+          description: |
+            The transfer chains of the passports this one replaced, oldest first, each
+            naming its own passport. A correction gets a new id and starts a chain of
+            its own, so handovers from before it are found here. Omitted when no
+            replaced passport changed responsible operator.
         eolEvent:
           type:
             - object
@@ -7600,6 +8019,7 @@ components:
           description: Always `null` in format v1, because the signed-checkpoint layer is not built yet.
         calcReceipts:
           type: array
+          maxItems: 0
           description: 'Always empty in format v1: `dpp-calc` invocation is not yet wired end to end.'
           items:
             type: object
@@ -7641,6 +8061,7 @@ components:
       properties:
         formatVersion:
           type: string
+          description: '`2` for a dossier that carries `earlierTransferChains`, `1` for every other.'
           example: '1'
         passportId:
           type: string
@@ -7733,7 +8154,6 @@ components:
           type:
             - string
             - 'null'
-          format: date-time
           description: A timestamp authority's statement of when the seal was made, read out of the token inside the CAdES and checked. `seal.sealedAt` beside it is the sealing node's own clock, which is an unattested claim by the party that bought the seal.
         archival:
           $ref: '#/components/schemas/ArchivalFreshness'
@@ -7796,7 +8216,7 @@ components:
       properties:
         trustAnchorNote:
           type: string
-          example: trust anchored to the dossier's embedded DID-document snapshot dated 2026-07-10T00:00:00Z
+          example: the issuer's key was compared with this node's own DID document
         checks:
           type: array
           items:
@@ -7817,9 +8237,14 @@ components:
             - pass
             - fail
             - absent
+            - unconfirmed
         detail:
           type: string
-          description: Present when status is `fail` or `absent`.
+          description: |
+            Present when status is `fail`, `absent` or `unconfirmed`. `absent` is a check
+            that does not apply to this dossier. `unconfirmed` is one that applies and
+            could not be made, and the dossier is not verified without it: `issuer_key`,
+            when the issuer's published DID document could not be read.
     PassportRegistryView:
       type: object
       description: 'EU-registry state for one passport. `configured: false` means this deployment has no registry queues at all: reported instead of a row of zeros, which would read as "everything is registered".'
@@ -8318,7 +8743,10 @@ components:
           example: DE
         contactEmail:
           type: string
-          format: email
+          description: The operator's contact email. Empty on a node whose operator has not been configured yet, which is what a read answers on a fresh install.
+          anyOf:
+            - format: email
+            - maxLength: 0
           example: contact@odal-node.io
         didWebUrl:
           type:
@@ -8388,36 +8816,67 @@ components:
             - type: 'null'
     UpdateOperatorConfig:
       type: object
-      description: Merge-patch update. Supply only the fields being changed.
+      description: |
+        Merge-patch update. Supply only the fields being changed.
+
+        A value the schema forbids is refused with `400` and nothing is applied: a
+        country that is not two capital letters, an email that is not a dot-string at
+        a host name, a `didWebUrl` that is not an `https` URL on a domain name, a
+        `brandLogoUrl` that is not an `http(s)` URL or names its host in brackets,
+        a `dataResidency` other than `EU` or `GLOBAL`, a retention period
+        outside the stated range, and control or
+        bidirectional characters in any free-text field (a tab, a newline and a
+        carriage return are allowed).
       properties:
         legalName:
           type: string
+          pattern: ^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]*$
         tradeName:
           type: string
+          pattern: ^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]*$
         address:
           type: string
+          pattern: ^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]*$
         country:
           type: string
+          pattern: ^[A-Z]{2}$
+          description: ISO 3166-1 alpha-2 country code.
         contactEmail:
           type: string
+          format: email
+          maxLength: 254
+          pattern: ^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*$
         didWebUrl:
           type: string
+          description: 'Where the operator''s did:web resolves: `https`, a domain name, an optional port and an optional path, such as `https://acme.example/.well-known/did.json`. The did:web method forbids an IP address, so the host''s last label begins with a letter, and a did:web carries no user, query or fragment.'
+          pattern: ^[hH][tT][tT][pP][sS]://(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)*[A-Za-z](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?::[0-9]+)?(?:/(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/]|%[0-9A-Fa-f]{2})*)?$
         productCategories:
           type: array
           items:
             type: string
+            pattern: ^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]*$
         brandPrimary:
           type: string
+          pattern: ^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]*$
         brandSecondary:
           type: string
+          pattern: ^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]*$
         brandLogoUrl:
           type: string
+          pattern: ^[hH][tT][tT][pP][sS]?://(?:(?:[A-Za-z0-9\-._~!$&'()*+,;=:]|%[0-9A-Fa-f]{2})*@)?(?:[A-Za-z0-9\-._~!$&'()*+,;=]|%[0-9A-Fa-f]{2})+(?::[0-9]*)?(?:[/?](?:[A-Za-z0-9\-._~:@!$&'()*+,;=/?]|%[0-9A-Fa-f]{2})*)?(?:#(?:[A-Za-z0-9\-._~:@!$&'()*+,;=/?]|%[0-9A-Fa-f]{2})*)?$
         customDomain:
           type: string
+          pattern: ^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]*$
         dataResidency:
           type: string
+          enum:
+            - EU
+            - GLOBAL
         retentionPolicyDays:
           type: integer
+          minimum: 3650
+          maximum: 2147483647
+          description: Days to retain passports. At least the ESPR minimum, 3650.
         featureFlags:
           type: object
         registryVerifiedAt:
@@ -8556,7 +9015,7 @@ components:
           type: boolean
           default: false
           description: Make this the default facility on creation (unsets any previous default).
-    OperatorIdentifier:
+    OperatorIdentifierRecord:
       type: object
       required:
         - id
@@ -8862,20 +9321,14 @@ components:
 
         `record` is checked as sent, against dpp-core's discard-record schema, before
         it is read. A field that schema does not have is refused, not dropped. The
-        schema is not restated here: dpp-core publishes it, and this description
-        names only the version the node checks against, which the response reports
-        as `schemaVersion`.
+        embedded `DiscardRecord` contract mirrors dpp-core schema v1.0.0; the response
+        reports the version the node checks against as `schemaVersion`.
       required:
         - record
       additionalProperties: false
       properties:
         record:
-          type: object
-          description: |
-            The discard, as dpp-core's discard-record schema describes it: the day it
-            was discarded, the CN codes, the units and the weight (each marked when it
-            is an estimate), the derogation it relies on where one applies, the
-            treatment and the receiver.
+          $ref: '#/components/schemas/DiscardRecord'
         passportIds:
           type: array
           description: |
@@ -9421,6 +9874,18 @@ components:
         payload:
           type: string
           description: Base64-encoded canonical JSON of the payload to sign.
+        algorithm:
+          type: string
+          enum:
+            - EdDSA
+            - ES256
+            - ES384
+            - ES512
+          description: |
+            The algorithm of the key this request provisions, `EdDSA` when absent. Read
+            only when the operator has no key and this request makes one; a key that
+            exists signs as it is, and moving it to another algorithm is a rotation.
+            Any algorithm not listed here is refused with `422`.
     InternalSignResponse:
       type: object
       required:
@@ -9428,7 +9893,7 @@ components:
       properties:
         jws_signature:
           type: string
-          description: Compact JWS (EdDSA over RFC 8785 canonical bytes).
+          description: Compact JWS over RFC 8785 canonical bytes.
     InternalVerifyRequest:
       type: object
       required:
@@ -9456,12 +9921,29 @@ components:
           description: True iff the signature verifies against the named operator's key AND was signed over exactly this payload.
     InternalRotateKeyRequest:
       type: object
+      additionalProperties: false
       required:
         - operator_id
       properties:
         operator_id:
           type: string
           example: self_hosted
+        algorithm:
+          type: string
+          enum:
+            - EdDSA
+            - ES256
+            - ES384
+            - ES512
+          description: |
+            The algorithm of the new key for a routine rotation. Absent, the new key has
+            the algorithm of the key it replaces. The replaced key stays published. A
+            compromise rotation keeps the current algorithm and does not accept this property.
+            Any algorithm not listed here is refused with `422`.
+        compromised:
+          type: boolean
+          default: false
+          description: Revoke the replaced key atomically with rotation after a compromise. The new key keeps the current algorithm; `algorithm` cannot be supplied.
     InternalRotateKeyResponse:
       type: object
       required:
@@ -9602,7 +10084,7 @@ components:
           type:
             - object
             - 'null'
-          description: Populated on completion (created/errors) or failure (reason).
+          description: Populated on completion (created/updated/errors) or failure (reason). `errors` lists every rejected row, whether validation refused it before anything was sent or the vault refused it.
         report:
           type:
             - object
@@ -10279,7 +10761,6 @@ components:
             `unknown`: an archival timestamp is present and could not be read. **Not `current`**: a token that cannot be checked is not a fresh one, and reporting it as current is how a staleness signal goes quiet at the moment it matters.
         expires:
           type: string
-          format: date-time
           description: 'When the archival timestamp''s authority certificate expires: the date by which re-timestamping must have happened, read from before or after it depending on `state`. One value, so one name: `current` and `lapsed` are the same date seen from either side. Absent for `notArchived` and `unknown`.'
     SealBinding:
       type: object
@@ -10342,6 +10823,12 @@ components:
           enum:
             - sigCryptoFailure
             - hashFailure
+            - revoked
+            - expired
+            - notYetValid
+            - revokedNoPoe
+            - outOfBoundsNoPoe
+            - tryLater
             - null
           description: |-
             The table 6 value qualifying the indication, where one applies.
@@ -10350,7 +10837,15 @@ components:
 
             `hashFailure`: a hash of signed data does not match. Reported for a seal that is intact over a *different* digest, because validating **this passport's current signature** against it fails on the hash. The seal remains a sound attestation of the signature it does cover, which is why the node counts it apart and refuses to repair it.
 
-            `null` is the standard's own custom-diagnostic case: no table 6 value fits, so `binding` carries the diagnostic instead of stretching one that nearly does. The two `null` cases are different diagnostics ("the certificate was never checked" and "these bytes could not be read") and `binding` keeps them apart.
+            `revoked`, `expired`, `notYetValid`: with `totalFailed`. At the time a time stamp in the seal states, the signing certificate was already revoked, had expired, or was not valid yet.
+
+            `revokedNoPoe`: with `indeterminate`. The certificate is revoked, and nothing in the seal proves on which side of the revocation it was made.
+
+            `outOfBoundsNoPoe`: with `indeterminate`. The certificate is outside its validity window, and nothing in the seal proves that it was made inside it. The ordinary state of an old seal without a time stamp this node believes.
+
+            `tryLater`: with `indeterminate`. The seal carries no usable revocation information, so the question could not be asked. **The ordinary answer for a sound seal** below `B-LT`, and not a defect.
+
+            `null` is the standard's own custom-diagnostic case: no table 6 value fits, so `binding` carries the diagnostic instead of stretching one that nearly does. With `coversThisSignature`, the certificate was not checked, or every check of it passed, which is not a validation. With `unknown`, the bytes could not be read.
     ValidityWindow:
       type: object
       description: |-
@@ -10601,9 +11096,9 @@ components:
     UncheckedTerritory:
       type: object
       description: |-
-        A territory the EU list of trusted lists names and this node could not consult.
+        A territory the verified EU list of trusted lists names that this node could not consult or has not yet read.
 
-        Carried rather than dropped because the two states a caller must tell apart (*this issuer is on no list* and *the list it would be on could not be read*) are otherwise identical at the point of the verdict.
+        Carried rather than dropped because an unread or unavailable territory cannot support a claim that no listed issuer matches.
       required:
         - territory
         - reason
@@ -10614,9 +11109,42 @@ components:
         reason:
           type: string
           description: |-
-            Why this node could not consult it, in terms an operator can act on.
+            Why this node could not consult it, or that it has not yet been read, in terms an operator can act on.
 
-            Free text on purpose. What stops a list being consulted is not an enumerable set: a signature that does not verify, a document over a parser ceiling, a fetch that failed, a scheme operator mid-rotation whose entry has not caught up. An operator needs the sentence; a caller deciding what to do needs only that the territory is absent.
+            Free text on purpose. What stops a list being consulted is not an enumerable set: an unread territory, a signature that does not verify, a document over a parser ceiling, a fetch that failed, or a scheme operator mid-rotation whose entry has not caught up. An operator needs the sentence; a caller deciding what to do needs only that the territory was not consulted.
+    TrustedListCoverageState:
+      type: string
+      enum:
+        - unknown
+        - filling
+        - settled
+      description: '`unknown`: no verified list of trusted lists has named the set yet. `filling`: the set is known, and at least one named territory has not been attempted since the list of trusted lists named it. `settled`: every named territory has been attempted; this is not a claim that every national list was available, and those that were not are in `unavailable`.'
+    TrustedListCoverage:
+      type: object
+      description: The territories the verified EU list of trusted lists names, and what this node holds for each, as it stands when the response is given. A list that has aged past the freshness limit is reported in `unavailable`. This describes the qualification data the node holds; it is distinct from a seal's digest `coverage`.
+      required:
+        - state
+        - verified
+        - unavailable
+        - notYetRead
+      properties:
+        state:
+          $ref: '#/components/schemas/TrustedListCoverageState'
+        verified:
+          type: array
+          items:
+            type: string
+          description: Territories with a verified national trusted list available to consult.
+        unavailable:
+          type: array
+          items:
+            $ref: '#/components/schemas/UncheckedTerritory'
+          description: 'Named territories that were attempted and whose national trusted list cannot be consulted, with the reason: it did not verify, could not be fetched or stored, or has aged past the freshness limit.'
+        notYetRead:
+          type: array
+          items:
+            type: string
+          description: Named territories not attempted since the list of trusted lists named them.
     SealQualification:
       type: object
       description: |-
@@ -10637,6 +11165,7 @@ components:
         - issuer
         - creationDevice
         - unchecked
+        - trustedListCoverage
       properties:
         issuer:
           $ref: '#/components/schemas/IssuerStanding'
@@ -10647,9 +11176,11 @@ components:
           items:
             $ref: '#/components/schemas/UncheckedTerritory'
           description: |-
-            The territories the EU list of trusted lists names and this node could not consult, with the reason for each.
+            Named territories this node could not consult for this verdict, with the reason for each: the union of `trustedListCoverage.unavailable` and `trustedListCoverage.notYetRead`.
 
-            **Read this before acting on a `notListed` issuer.** The two states a caller must tell apart (*this issuer is on no list* and *the list it would be on could not be read*) are otherwise identical at the point of the verdict. Empty means every territory the list of lists names was read.
+            **Read this before acting on a `notListed` issuer.** A list not yet read and an unavailable list both leave an issuer unconsulted; `trustedListCoverage` tells the two apart.
+        trustedListCoverage:
+          $ref: '#/components/schemas/TrustedListCoverage'
     TimestampStanding:
       type: object
       description: |-
@@ -10845,6 +11376,41 @@ components:
             True when `renewalPassports` was cut short.
 
             A separate flag from `truncated`, not a shared one. Two capped lists fill independently: a pass can name every renewal candidate while cutting the broken list short, or the reverse. One flag covering both would report a complete list as truncated, or (worse) a truncated one as complete.
+    TrustedListAnchorFreshness:
+      type: string
+      enum:
+        - unknown
+        - current
+        - superseded
+      description: '`current`: the EU list of trusted lists names nothing newer than the notice or pivot list this build is pinned to. `superseded`: it names a newer one, and a release with the new anchor is needed before the former certificates stop being used; this does not age out. `unknown`: nothing recent enough answers the question, because no list of trusted lists has been verified since the node started, a `current` answer is more than 14 days old, or the list named no notice. Never read `unknown` as `current`.'
+    TrustedListAnchor:
+      type: object
+      description: 'The trust anchor this node verifies the EU list of trusted lists against, and whether it is still up to date. The anchor is compiled into the release, so an operator refreshes it by upgrading and cannot change it by configuration. This is a report and never a refusal: a superseded anchor keeps verifying until the former certificates stop being used. The Commission normally changes them in a pivot list and keeps the former ones usable for 15 days after it.'
+      required:
+        - freshness
+        - pinnedTo
+        - supersededBy
+        - checkedAt
+      properties:
+        freshness:
+          $ref: '#/components/schemas/TrustedListAnchorFreshness'
+        pinnedTo:
+          type:
+            - string
+            - 'null'
+          description: The Official Journal notice or pivot list this build's certificates were taken from. Null on a deployment that has no trusted-list reader.
+          example: https://eur-lex.europa.eu/eli/C/2026/1944/oj
+        supersededBy:
+          type:
+            - string
+            - 'null'
+          description: 'Where to read what replaced it: the pivot list or the Official Journal notice that the list of trusted lists names first. Null unless `freshness` is `superseded`.'
+        checkedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When this node last verified a list of trusted lists against the anchor. Null when it has not since it started.
     AmendRequest:
       type: object
       description: |
@@ -10866,6 +11432,11 @@ components:
             `repairabilityScore`, `productGroupData`, `componentRefs`, `personalData`) take
             effect.
 
+            Each one replaces the predecessor's value as a whole. A `productGroupData`
+            with only the corrected fact is not merged into the old one: the successor
+            is published without everything it leaves out, and the predecessor is
+            superseded, which is final. Send all of it.
+
             Other keys are ignored rather than refused, so a client that sends a full
             create-shaped body still works and still cannot make a create-time field
             take effect. Fields fixed at issuance (the product group, the schema
@@ -10881,10 +11452,16 @@ components:
           example:
             productName: Model X Battery Pack (rev B)
             productGroupData:
+              productGroup: battery
               productIdentifier:
                 scheme: gs1
-                gtin: '01234567890128'
-              batteryType: industrial
+                gtin: '09506000134352'
+              batteryChemistry: NiMH
+              batteryType: portable
+              nominalVoltageV: 12
+              nominalCapacityAh: 40
+              expectedLifetimeCycles: 900
+              co2ePerUnitKg: 20
         reason:
           type: string
           description: |
@@ -10911,6 +11488,7 @@ components:
         supersededBy:
           allOf:
             - $ref: '#/components/schemas/DppId'
+          example: 019723f4-1a2b-7c3d-8e4f-5a6b7c8d9e10
           description: |
             The successor, which must already be **published** and must already carry
             `supersedesId` pointing back at the passport named in the path. That link
@@ -10924,6 +11502,160 @@ components:
             arriving at a retired record finds what replaced it and why, whichever
             route retired it.
           example: Reissued on schema 2.6.0 after the product group's lens changed
+    EvidenceTransferChain:
+      type: object
+      description: Transfer chain serialized into an evidence dossier.
+      required:
+        - passportId
+        - originalOperator
+        - transfers
+      properties:
+        passportId:
+          $ref: '#/components/schemas/DppId'
+        originalOperator:
+          $ref: '#/components/schemas/ResponsibleOperator'
+        transfers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransferRecord'
+    DiscardUnits:
+      type: object
+      description: Number of units discarded; may be estimated from an accurately determined weight.
+      required:
+        - value
+      properties:
+        value:
+          type: integer
+          minimum: 0
+        estimated:
+          type: boolean
+          default: false
+      additionalProperties: false
+    DiscardWeight:
+      type: object
+      description: Weight in grams; may be estimated from an accurately determined unit count.
+      required:
+        - grams
+      properties:
+        grams:
+          type: integer
+          minimum: 1
+        estimated:
+          type: boolean
+          default: false
+      additionalProperties: false
+    DiscardReceiverIdentifier:
+      type: object
+      description: EUID or an identifier from a recognised Member State scheme.
+      oneOf:
+        - required:
+            - type
+            - value
+          properties:
+            type:
+              const: euid
+            value:
+              type: string
+              minLength: 1
+          additionalProperties: false
+        - required:
+            - type
+            - scheme
+            - value
+          properties:
+            type:
+              const: other
+            scheme:
+              type: string
+              minLength: 1
+            value:
+              type: string
+              minLength: 1
+          additionalProperties: false
+    DiscardReceiver:
+      type: object
+      description: Waste treatment operator that received the products.
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+        identifier:
+          $ref: '#/components/schemas/DiscardReceiverIdentifier'
+      additionalProperties: false
+    DiscardRecord:
+      type: object
+      description: Discard record under dpp-core's v1.0.0 versioned JSON Schema. This schema is validated at runtime by the node's document-schema registry.
+      required:
+        - discardedOn
+        - cnCodes
+        - description
+        - units
+        - weight
+        - packagingIncluded
+        - treatment
+        - receiver
+      properties:
+        discardedOn:
+          type: string
+          format: date
+        cnCodes:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            pattern: ^([0-9]{6}|[0-9]{8}|[0-9]{10})$
+        description:
+          type: string
+          minLength: 1
+        units:
+          $ref: '#/components/schemas/DiscardUnits'
+        weight:
+          $ref: '#/components/schemas/DiscardWeight'
+        packagingIncluded:
+          type: boolean
+        reason:
+          type: string
+          enum:
+            - dangerousProduct
+            - nonCompliantWithLaw
+            - intellectualPropertyInfringement
+            - licensedPeriodExpired
+            - markingsCannotBeRemoved
+            - damagedOrContaminated
+            - defectiveBeyondRepair
+            - offeredForDonationNotAccepted
+            - donatedButNoRecipientFound
+            - reusedButNoRecipientFound
+        reasonLabel:
+          type: string
+          minLength: 1
+          maxLength: 120
+        treatment:
+          type: string
+          enum:
+            - preparingForReuse
+            - recycling
+            - otherRecovery
+            - disposal
+            - unknown
+        receiver:
+          $ref: '#/components/schemas/DiscardReceiver'
+      additionalProperties: false
+      example:
+        discardedOn: '2026-08-01'
+        cnCodes:
+          - '420300'
+        description: Jackets, unsold season stock
+        units:
+          value: 1240
+        weight:
+          grams: 860500
+        packagingIncluded: false
+        treatment: recycling
+        receiver:
+          name: Nord Recycling GmbH
     RulesetReload:
       type: object
       description: The outcome of re-reading the signed compliance-ruleset channel.
@@ -10939,6 +11671,70 @@ components:
           type: boolean
           description: 'Whether this call actually replaced the ruleset. `false` means the channel re-offered the bundle already in force: the ordinary answer on a quiet channel, and a success rather than an error.'
           example: true
+    RotateSigningKeyRequest:
+      type: object
+      description: 'What to rotate the node''s signing key to. Not an API key: those are under `/api-keys`.'
+      additionalProperties: false
+      properties:
+        algorithm:
+          type: string
+          enum:
+            - EdDSA
+            - ES256
+            - ES384
+            - ES512
+          description: |
+            The algorithm of the new key. Absent, the new key has the algorithm of the key
+            it replaces, so a node that never chose another one stays on Ed25519 (`EdDSA`).
+            In a routine rotation, the replaced key is archived under its own algorithm and
+            stays published. A compromise rotation keeps the current algorithm and does
+            not accept this property.
+            Any algorithm not listed here is refused with `422`.
+          example: ES256
+        compromised:
+          type: boolean
+          default: false
+          description: Revoke the replaced key atomically with rotation after a compromise. The new key keeps the current algorithm; `algorithm` cannot be supplied.
+    RotatedSigningKey:
+      type: object
+      description: The node's signing key after a rotation, and the key it replaced.
+      required:
+        - keyId
+        - algorithm
+        - previousKeyId
+        - previousAlgorithm
+        - keyStoreHoldsEcKey
+      properties:
+        keyId:
+          type: string
+          description: 'The new key''s verification-method id in the node''s DID document: the DID, `#`, and the key''s own thumbprint URI. It is the `kid` of every signature the node makes from now on.'
+          example: did:web:node.example.com#urn:ietf:params:oauth:jwk-thumbprint:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs
+        algorithm:
+          type: string
+          enum:
+            - EdDSA
+            - ES256
+            - ES384
+            - ES512
+          description: The new key's algorithm.
+          example: ES256
+        previousKeyId:
+          type: string
+          description: The replaced key's verification-method id. It stays published, so what it signed still verifies.
+          example: did:web:node.example.com#urn:ietf:params:oauth:jwk-thumbprint:sha-256:0Xi5aXQ7s8mC2m5l1VnQZ0kq0m1xH4k9bZpL3rW8yAc
+        previousAlgorithm:
+          type: string
+          enum:
+            - EdDSA
+            - ES256
+            - ES384
+            - ES512
+          description: The replaced key's algorithm.
+          example: EdDSA
+        keyStoreHoldsEcKey:
+          type: boolean
+          description: 'Whether the key store now holds a key that is not Ed25519: the new key, the replaced one, or an earlier archived one. A store that holds one does not open in a build from before dpp-core 0.25.0, so `true` means the node cannot be rolled back past that release.'
+          example: true
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
@@ -10946,6 +11742,9 @@ components:
       required: false
       description: |
         An opaque, client-minted string that makes this write safe to retry.
+        It must contain 1–255 printable ASCII characters and not consist only of
+        spaces; leading and trailing spaces are trimmed.
+        A malformed value is rejected with `400` before the operation runs.
 
         Send the same key with the same body and the first outcome is returned
         instead of a second resource being created. The replayed response carries
@@ -10957,10 +11756,16 @@ components:
         by shape records nothing, and silently accepting the header would suggest a
         protection that is not there.
 
-        **A retry must resend byte-identical bytes.** The key is bound to a SHA-256
-        of the raw request body, not of a canonicalised form, so re-serialising with
-        different member order or whitespace counts as a different request and is
-        refused with `422`. Use a fresh key whenever the body changes.
+        **A retry must resend byte-identical bytes to the same path.** The key is
+        bound to a SHA-256 of the path, the query and the raw request body, not of a
+        canonicalised form, so re-serialising with different member order or
+        whitespace counts as a different request and is refused with `422`. So is the
+        same body sent to another passport. Use a fresh key whenever either changes.
+
+        **That `422` says nothing about the first request**, which may have taken
+        effect. A key first used on release 0.17.0 or earlier is refused too when it
+        is retried after the upgrade. Look at what the first request did before
+        sending it again with a fresh key.
 
         On a `multipart/form-data` route this includes the **boundary**: the whole
         encoded body is what is hashed. Most HTTP clients generate a fresh boundary
@@ -10978,8 +11783,27 @@ components:
         type: string
         minLength: 1
         maxLength: 255
-      example: 6f2a1c40-2f6f-4b8a-9a3e-1f4c9b2d7e51
+        pattern: ^[ -~]*[!-~][ -~]*$
   responses:
+    BadRequest:
+      description: |
+        The request is malformed, and never reaches the resource. The most common case
+        is a path parameter that is not a UUID (a `{dppId}` or `{id}`); the others are
+        a query value the node cannot read or refuses (text with a NUL byte), a body
+        that is not valid JSON, holds a NUL in a string or is nested deeper than 64
+        levels, and an `Idempotency-Key` header that is empty, too
+        long, or not accepted on the route. This is distinct from `404`, which means
+        the request was well-formed and nothing matched it, and from `422`, which means
+        it was well-formed and broke a rule.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://problems.odal-node.io/bad-request
+            title: Bad Request
+            status: 400
+            detail: not-a-uuid is not a valid DPP id.
     Unauthorized:
       description: Missing or invalid authentication credentials.
       content:
@@ -11008,6 +11832,12 @@ components:
             title: Forbidden
             status: 403
             detail: This operation requires an admin-scoped credential.
+    UnsupportedMediaType:
+      description: Request body must use a supported media type.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     ValidationError:
       description: One or more fields failed validation.
       content:
@@ -11030,20 +11860,6 @@ components:
             title: Not Found
             status: 404
             detail: DPP not found.
-    BadRequest:
-      description: |
-        A path parameter is malformed, most often a `{dppId}` or `{id}` that is not a
-        UUID. The request never reaches the resource, so this is distinct from `404`,
-        which means the identifier was well-formed and nothing matched it.
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/Problem'
-          example:
-            type: https://problems.odal-node.io/bad-request
-            title: Bad Request
-            status: 400
-            detail: not-a-uuid is not a valid DPP id.
     Conflict:
       description: |
         State conflict, e.g. attempting to publish an already-published DPP
