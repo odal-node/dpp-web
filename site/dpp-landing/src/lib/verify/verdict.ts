@@ -40,7 +40,7 @@ export function verdict(report: Report): Verdict {
     return {
       tone: "neutral",
       heading: "Intact. The signer is not confirmed.",
-      body: "Every check this page can run passed: the file is as it was signed, with the keys it carries. That does not show who holds those keys: compare the issuer's identity with the one it publishes on its own web domain, or check the file with odal verify.",
+      body: "Every check this page can run passed: the file is as it was signed, with the keys it carries. That does not show who holds those keys: compare the issuer's identity with the one it publishes on its own web domain, or check the file with odal verify, version 0.18.0 or newer.",
     };
   }
   // Nothing in such a file was changed, so it must not be called tampered.
