@@ -2,6 +2,12 @@ packages:
   - "site/dpp-landing"
   - "site/dpp-docs"
   - "packages/*"
+overrides:
+  # css-select 6 takes domutils 3, which has open high advisories and no patched
+  # 3.x release (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr). css-select 7 takes
+  # domutils 4. svgo, reached through astro, still asks for css-select 6.
+  # Remove this once a svgo release asks for css-select 7 or later.
+  "svgo>css-select@6": "^7.0.0"
 allowBuilds:
   esbuild: true
   sharp: true
