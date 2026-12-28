@@ -6,7 +6,9 @@
 // tested against its verdicts on every build (tests/verify.test.ts). The page
 // makes no request carrying the file, and its Content-Security-Policy
 // (public/_headers) forbids any request to another origin, so that promise is
-// enforced rather than stated.
+// enforced rather than stated. The one request to another website, for a
+// company's public keys, is made by /keys-reader/ in a sandboxed frame, which
+// is given a host name and nothing else (src/lib/verify/confirm.ts).
 //
 // Content from the file is only ever written with textContent, never as HTML:
 // a dossier is untrusted input.
@@ -36,8 +38,9 @@ const examples = [
     </p>
     <p>
       <strong>This page does not upload your file.</strong> The check runs in
-      your browser, and the page is not allowed to contact any other website:
-      the only thing it asks this one for is the example files below. Browser
+      your browser, and the part holding your file is not allowed to contact any
+      other website. If you ask who signed it, a separate part, which never gets
+      the file, asks the company's website for its public keys. Browser
       extensions can read any page you open, so check a confidential file in a
       browser window without them.
     </p>
@@ -115,9 +118,9 @@ const examples = [
         <p class="m-0 mt-2 text-sm text-neutral-600">
           The file carries a copy of the issuer's identity document. To tie the
           keys to a company, compare it with the one that company publishes on
-          its own web domain. The node's own verifier makes that comparison.
-          This page makes it for its example company only, because it contacts
-          no other website.
+          its own web domain. The node's own verifier makes that comparison,
+          and this page can too once you name the company's website, where the
+          company's node lets a web page read that document.
         </p>
       </li>
       <li class="card m-0 p-5">
@@ -161,6 +164,7 @@ const examples = [
 
 <script>
   import { verdict, verifyForPage } from "../lib/verify/verdict.ts";
+  import { anotherAddress, belongsTo, companyDomain, confirm, couldNotRead, didHost, keyListAddress, type Report, type Said } from "../lib/verify/confirm.ts";
   import type { Check, Outcome } from "../lib/verify/verify.ts";
 
   const result = document.getElementById("result")!;
@@ -177,7 +181,7 @@ const examples = [
     calc_receipts: { title: "Calculation receipts", line: "Proof of how computed figures were produced. Not used yet." },
     component_graph: { title: "Component passports", line: "The passports of the parts this product is made of." },
     qualified_seal: { title: "Qualified electronic seal", line: "A legally recognised seal. Not opened in the browser." },
-    issuer_key: { title: "Issuer's own key", line: "Whether the signing keys are ones the issuer publishes. This page can tell for its example company only." },
+    issuer_key: { title: "Issuer's own key", line: "Whether the signing keys are ones the issuer publishes." },
     input_fidelity: { title: "Nothing hidden in the file", line: "The file holds nothing the other checks would have skipped over." },
   };
 
@@ -238,7 +242,140 @@ const examples = [
   const fmt = (iso: string) =>
     new Date(iso).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" }) + " UTC";
 
-  function render(outcome: Outcome, source: string): void {
+  function checkRow(c: Check): HTMLElement {
+    const label = LABELS[c.name];
+    const item = el("li", "m-0 flex gap-3 rounded-lg border border-neutral-200 bg-white p-4");
+    const badge =
+      c.status === "pass" ? el("span", "mt-0.5 shrink-0 self-start rounded-md bg-primary-100 px-2 py-0.5 text-xs font-semibold text-primary-800", "Passed")
+      : c.status === "fail" ? el("span", "mt-0.5 shrink-0 self-start rounded-md bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800", "Failed")
+      : el("span", "mt-0.5 shrink-0 self-start rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-600",
+          c.status === "unconfirmed" || (c.name === "qualified_seal" && c.detail.includes("not opened")) ? "Not checked here" : "Not applicable");
+    const text = el("div", "min-w-0");
+    text.append(el("p", "m-0 text-sm font-semibold text-neutral-900", label.title));
+    text.append(el("p", "m-0 mt-0.5 text-sm text-neutral-600", c.status === "fail" ? plainFailure(c) : label.line));
+    if (c.status === "fail") {
+      const more = el("details", "mt-2");
+      more.append(el("summary", "cursor-pointer text-xs text-neutral-500", "Technical detail"));
+      more.append(el("p", "m-0 mt-1 break-words font-mono text-xs text-neutral-600", c.detail.replace(/\s+—\s+/g, ": ")));
+      text.append(more);
+    }
+    item.append(badge, text);
+    return item;
+  }
+
+  // The one request the signer step makes is made by a page of its own, in a
+  // sandboxed frame, which is given the host name and nothing else.
+  function askFrame(host: string): Promise<string | null> {
+    return new Promise((resolve) => {
+      const frame = document.createElement("iframe");
+      frame.id = "keys-reader";
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.hidden = true;
+      frame.src = "/keys-reader/";
+      const done = (keys: string | null) => {
+        clearTimeout(timer);
+        removeEventListener("message", hear);
+        frame.remove();
+        resolve(keys);
+      };
+      const hear = (e: MessageEvent) => {
+        if (e.source === frame.contentWindow && e.data?.host === host) done(typeof e.data.text === "string" ? e.data.text : null);
+      };
+      const timer = setTimeout(() => done(null), 15000);
+      addEventListener("message", hear);
+      frame.addEventListener("load", () => frame.contentWindow?.postMessage({ host }, "*"));
+      document.body.append(frame);
+    });
+  }
+
+  const json = (text: string): unknown => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  };
+
+  // Who signed. Nothing is asked of anyone until the visitor has named the
+  // company and pressed a button that names the address to be asked.
+  function signerPanel(file: string, host: string, show: (said: Said) => void, keyRow: (report: Report) => void, reset: () => void): HTMLElement {
+    const panel = el("div", "mt-4 rounded-xl border border-neutral-200 bg-white p-5");
+    const form = el("form", "flex flex-wrap items-end gap-3");
+    const field = el("label", "block text-sm font-semibold text-neutral-900", "The company's website");
+    const input = el("input", "mt-1 block w-72 max-w-full rounded-md border border-neutral-300 px-3 py-2 text-sm font-normal text-neutral-800 focus:border-primary-500 focus:outline-none");
+    input.id = "company";
+    input.placeholder = "company.com";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    field.append(input);
+    const button = "rounded-md bg-primary-700 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-800 disabled:opacity-60";
+    const go = el("button", button, "Check");
+    go.type = "submit";
+    form.append(field, go);
+    const next = el("div", "mt-3 text-sm text-neutral-700");
+
+    // For a node that does not let a web page read the list: the visitor opens
+    // it, saves it and adds it. That never turns the box green.
+    const byHand = () => {
+      const address = el("a", "break-all font-medium text-primary-700 underline", keyListAddress(host));
+      address.href = keyListAddress(host);
+      address.target = "_blank";
+      address.rel = "noopener noreferrer";
+      const open = el("p", "m-0", "To compare by hand, open ");
+      open.append(address, ", save the page, and add the file here.");
+      const added = el("input", "mt-2 block text-sm");
+      added.type = "file";
+      added.accept = ".json,application/json";
+      added.setAttribute("aria-label", "The saved key list");
+      added.addEventListener("change", async () => {
+        const list = added.files?.[0];
+        if (!list) return;
+        const { said } = await confirm(file, list.size > 1024 * 1024 ? null : json(await list.text()), host, { from: "visitor" });
+        show(said);
+        added.value = "";
+      });
+      next.replaceChildren(open, added);
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // An answer to the last website must not stand beside this one.
+      reset();
+      const domain = companyDomain(input.value);
+      if (!domain) {
+        next.replaceChildren(el("p", "m-0", "Type a website, such as company.com. Take it from the company or the product, not from this file."));
+        return;
+      }
+      if (!belongsTo(host, domain)) {
+        show(anotherAddress(host, domain));
+        next.replaceChildren();
+        return;
+      }
+      const ask = el("button", `mt-2 ${button}`, `Ask ${host}`);
+      ask.type = "button";
+      ask.addEventListener("click", async () => {
+        ask.disabled = true;
+        const keys = await askFrame(host);
+        const answer = keys === null ? null : await confirm(file, json(keys), host, { from: "address", at: new Date() });
+        show(answer ? answer.said : couldNotRead(host));
+        if (answer?.report) {
+          keyRow(answer.report);
+          next.replaceChildren();
+        } else byHand();
+      });
+      next.replaceChildren(
+        el("p", "m-0", `Your browser will ask ${host} for its public keys. Your file is not sent. That company will see your internet address.`),
+        ask,
+      );
+    });
+    // A changed website asks afresh.
+    input.addEventListener("input", () => next.replaceChildren());
+
+    panel.append(form, next);
+    return panel;
+  }
+
+  function render(outcome: Outcome, source: string, file: string): void {
     result.replaceChildren();
     const from = el("p", "m-0 mb-3 text-sm text-neutral-500", `Checked: ${source}`);
     result.append(from);
@@ -267,10 +404,29 @@ const examples = [
       return;
     }
 
-    const said = verdict(outcome);
-    result.append(banner(said.tone, said.heading, said.body));
+    const first = verdict(outcome);
+    let shown = banner(first.tone, first.heading, first.body);
+    result.append(shown);
 
     const d = outcome.dossier;
+    const rows = new Map(outcome.checks.map((c) => [c.name, checkRow(c)]));
+    const host = outcome.exit === 3 ? didHost(d.manifest.issuerDid) : null;
+    if (host) {
+      const show = (said: Said) => {
+        const next = banner(said.tone, said.heading, said.body);
+        shown.replaceWith(next);
+        shown = next;
+      };
+      const keyRow = (report: Report) => {
+        const row = checkRow(report.checks.find((c) => c.name === "issuer_key")!);
+        rows.get("issuer_key")?.replaceWith(row);
+        rows.set("issuer_key", row);
+      };
+      result.append(signerPanel(file, host, show, keyRow, () => {
+        show(first);
+        keyRow(outcome);
+      }));
+    }
     const group = typeof (d.fullView.payload as Record<string, unknown>)?.productGroup === "string"
       ? String((d.fullView.payload as Record<string, unknown>).productGroup)
       : null;
@@ -290,33 +446,14 @@ const examples = [
     result.append(facts);
 
     const list = el("ul", "m-0 mt-6 list-none space-y-2 p-0");
-    for (const c of outcome.checks) {
-      const label = LABELS[c.name];
-      const item = el("li", "m-0 flex gap-3 rounded-lg border border-neutral-200 bg-white p-4");
-      const badge =
-        c.status === "pass" ? el("span", "mt-0.5 shrink-0 self-start rounded-md bg-primary-100 px-2 py-0.5 text-xs font-semibold text-primary-800", "Passed")
-        : c.status === "fail" ? el("span", "mt-0.5 shrink-0 self-start rounded-md bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800", "Failed")
-        : el("span", "mt-0.5 shrink-0 self-start rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-600",
-            c.status === "unconfirmed" || (c.name === "qualified_seal" && c.detail.includes("not opened")) ? "Not checked here" : "Not applicable");
-      const text = el("div", "min-w-0");
-      text.append(el("p", "m-0 text-sm font-semibold text-neutral-900", label.title));
-      text.append(el("p", "m-0 mt-0.5 text-sm text-neutral-600", c.status === "fail" ? plainFailure(c) : label.line));
-      if (c.status === "fail") {
-        const more = el("details", "mt-2");
-        more.append(el("summary", "cursor-pointer text-xs text-neutral-500", "Technical detail"));
-        more.append(el("p", "m-0 mt-1 break-words font-mono text-xs text-neutral-600", c.detail.replace(/\s+—\s+/g, ": ")));
-        text.append(more);
-      }
-      item.append(badge, text);
-      list.append(item);
-    }
+    list.append(...rows.values());
     result.append(list);
     result.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   async function check(text: string, source: string) {
     result.replaceChildren(el("p", "m-0 text-sm text-neutral-600", "Checking…"));
-    render(await verifyForPage(text), source);
+    render(await verifyForPage(text), source, text);
   }
 
   // Show what is being checked: the text lands in the paste box, which is

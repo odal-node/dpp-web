@@ -39,6 +39,7 @@ Any reverse proxy works. With Caddy, certificates are automatic:
 
 ```text
 api.example.com {
+    header /.well-known/did.json Access-Control-Allow-Origin "*"
     reverse_proxy 127.0.0.1:8001
 }
 dpp.example.com {
@@ -47,6 +48,8 @@ dpp.example.com {
 ```
 
 `did:web` resolution fetches `/.well-known/did.json` from the domain root, and the node serves its DID document there as well as at `/identity/.well-known/did.json`, so the proxy needs no rewrite.
+
+The `header` line lets a web page read that document, which is how [odal-node.io/verify](https://odal-node.io/verify) can confirm who signed a proof file. The document holds public keys only. Node 0.18.0 does not send the header itself.
 
 ## 4. Fill in the environment
 
