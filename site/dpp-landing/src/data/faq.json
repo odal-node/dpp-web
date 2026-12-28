@@ -70,7 +70,7 @@
         {
           "q": "How does product data get in?",
           "a": [
-            "From the spreadsheets you already have. Import a CSV or Excel file with a trial run first, and the node reports any problems row by row instead of rejecting the whole file. Import covers most product groups today."
+            "From the spreadsheets you already have. Import a CSV or Excel file with a trial run first, and the node reports any problems row by row instead of rejecting the whole file. Import covers every product group."
           ],
           "link": { "href": "/lifecycle", "label": "Where import fits in" }
         },
