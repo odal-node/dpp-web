@@ -1,0 +1,1018 @@
+{
+  "alg-named-ed25519.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "name": "transfer_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  },
+  "alg-of-another-key-type.json": {
+    "checks": [
+      {
+        "detail": "no DID document available for issuer did:web:node.acme.example",
+        "name": "manifest_signature",
+        "status": "fail"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "full_view_signature",
+        "status": "fail"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "public_view_signature",
+        "status": "fail"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "broken at transfer 0 of passport 0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40: From(\"no usable assertion key found in DID document for did:web:node.acme.example\")",
+        "name": "transfer_chain",
+        "status": "fail"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 1
+  },
+  "broken-operator-order.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "the transfer chain is refused by dpp-core: transfer chain for passport 0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40 is invalid at record 1 (0199a3c2-7b10-7e4a-9c3d-000000000002): operator mismatch: expected did:web:secondlife.example, got did:web:recycling.example",
+        "name": "transfer_chain",
+        "status": "fail"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 1
+  },
+  "es256.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "name": "transfer_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  },
+  "es384.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "name": "transfer_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  },
+  "es512.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "name": "transfer_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  },
+  "header-with-b64-false.json": {
+    "checks": [
+      {
+        "detail": "malformed manifest signature: the protected header is refused: UnsupportedParameter { name: \"b64\" }",
+        "name": "manifest_signature",
+        "status": "fail"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "detail": "malformed signature: the protected header is refused: UnsupportedParameter { name: \"b64\" }",
+        "name": "full_view_signature",
+        "status": "fail"
+      },
+      {
+        "detail": "malformed signature: the protected header is refused: UnsupportedParameter { name: \"b64\" }",
+        "name": "public_view_signature",
+        "status": "fail"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "broken at transfer 0 of passport 0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40: From(\"malformed signature: the protected header is refused: UnsupportedParameter { name: \\\"b64\\\" }\")",
+        "name": "transfer_chain",
+        "status": "fail"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 1
+  },
+  "header-with-crit.json": {
+    "checks": [
+      {
+        "detail": "malformed manifest signature: the protected header is refused: Critical",
+        "name": "manifest_signature",
+        "status": "fail"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "detail": "malformed signature: the protected header is refused: Critical",
+        "name": "full_view_signature",
+        "status": "fail"
+      },
+      {
+        "detail": "malformed signature: the protected header is refused: Critical",
+        "name": "public_view_signature",
+        "status": "fail"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "broken at transfer 0 of passport 0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40: From(\"malformed signature: the protected header is refused: Critical\")",
+        "name": "transfer_chain",
+        "status": "fail"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 1
+  },
+  "header-without-kid.json": {
+    "checks": [
+      {
+        "detail": "no DID document available for issuer did:web:node.acme.example",
+        "name": "manifest_signature",
+        "status": "fail"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "full_view_signature",
+        "status": "fail"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "public_view_signature",
+        "status": "fail"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "broken at transfer 0 of passport 0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40: From(\"no usable assertion key found in DID document for did:web:node.acme.example\")",
+        "name": "transfer_chain",
+        "status": "fail"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 1
+  },
+  "key-controlled-by-another.json": {
+    "checks": [
+      {
+        "detail": "no DID document available for issuer did:web:node.acme.example",
+        "name": "manifest_signature",
+        "status": "fail"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "full_view_signature",
+        "status": "fail"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "public_view_signature",
+        "status": "fail"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "broken at transfer 0 of passport 0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40: From(\"no usable assertion key found in DID document for did:web:node.acme.example\")",
+        "name": "transfer_chain",
+        "status": "fail"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 1
+  },
+  "key-not-for-signing.json": {
+    "checks": [
+      {
+        "detail": "no DID document available for issuer did:web:node.acme.example",
+        "name": "manifest_signature",
+        "status": "fail"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "full_view_signature",
+        "status": "fail"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "public_view_signature",
+        "status": "fail"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "broken at transfer 0 of passport 0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40: From(\"no usable assertion key found in DID document for did:web:node.acme.example\")",
+        "name": "transfer_chain",
+        "status": "fail"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 1
+  },
+  "operator-identifiers.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "name": "transfer_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  },
+  "relative-method-id.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "name": "transfer_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  },
+  "replaced-passport.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "name": "transfer_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  },
+  "rotated-key.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "no transfer chain on this passport",
+        "name": "transfer_chain",
+        "status": "absent"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  },
+  "thumbprint-of-another-key.json": {
+    "checks": [
+      {
+        "detail": "no DID document available for issuer did:web:node.acme.example",
+        "name": "manifest_signature",
+        "status": "fail"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "full_view_signature",
+        "status": "fail"
+      },
+      {
+        "detail": "the signature names a key that the DID document of did:web:node.acme.example does not list",
+        "name": "public_view_signature",
+        "status": "fail"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "broken at transfer 0 of passport 0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40: From(\"no usable assertion key found in DID document for did:web:node.acme.example\")",
+        "name": "transfer_chain",
+        "status": "fail"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 1
+  },
+  "two-handovers.json": {
+    "checks": [
+      {
+        "name": "manifest_signature",
+        "status": "pass"
+      },
+      {
+        "name": "content_integrity",
+        "status": "pass"
+      },
+      {
+        "name": "full_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "public_view_signature",
+        "status": "pass"
+      },
+      {
+        "name": "audit_chain",
+        "status": "pass"
+      },
+      {
+        "name": "transfer_chain",
+        "status": "pass"
+      },
+      {
+        "detail": "checkpoint layer not yet implemented — audit chain integrity is checked, but nothing pins the chain head against third-party re-hash",
+        "name": "checkpoint",
+        "status": "absent"
+      },
+      {
+        "detail": "no calculation receipts — dpp-calc invocation is not yet wired (licensed factor data pending)",
+        "name": "calc_receipts",
+        "status": "absent"
+      },
+      {
+        "detail": "no component graph on this passport",
+        "name": "component_graph",
+        "status": "absent"
+      },
+      {
+        "detail": "this passport carries no qualified seal",
+        "name": "qualified_seal",
+        "status": "absent"
+      },
+      {
+        "detail": "nothing outside this dossier says that did:web:node.acme.example signed it: nothing was fetched",
+        "name": "issuer_key",
+        "status": "unconfirmed"
+      },
+      {
+        "name": "input_fidelity",
+        "status": "pass"
+      }
+    ],
+    "exit": 3
+  }
+}

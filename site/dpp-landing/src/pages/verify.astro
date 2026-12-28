@@ -127,20 +127,10 @@ const examples = [
         </p>
       </li>
       <li class="card m-0 p-5">
-        <h3 class="m-0 text-base font-semibold text-neutral-900">Ed25519 signatures only, for now</h3>
-        <p class="m-0 mt-2 text-sm text-neutral-600">
-          A node can also sign with an ECDSA key. This page does not check
-          those signatures yet and reports them as not matching. Check such a
-          file with the node's own verifier, which runs offline too.
-        </p>
-      </li>
-      <li class="card m-0 p-5">
         <h3 class="m-0 text-base font-semibold text-neutral-900">It follows the node, by test</h3>
         <p class="m-0 mt-2 text-sm text-neutral-600">
           This checker follows the verifier inside Odal Node, and every change
-          to this site is tested against verdicts that verifier produced. The
-          node also checks the issuer's key, and reads a newer file format that
-          this page does not.
+          to this site is tested against verdicts that verifier produced.
         </p>
       </li>
     </ul>
@@ -184,6 +174,7 @@ const examples = [
     calc_receipts: { title: "Calculation receipts", line: "Proof of how computed figures were produced. Not used yet." },
     component_graph: { title: "Component passports", line: "The passports of the parts this product is made of." },
     qualified_seal: { title: "Qualified electronic seal", line: "A legally recognised seal. Not opened in the browser." },
+    issuer_key: { title: "Issuer's own key", line: "Whether the signing key is the one the issuer publishes. This page does not look it up." },
     input_fidelity: { title: "Nothing hidden in the file", line: "The file holds nothing the other checks would have skipped over." },
   };
 
@@ -192,6 +183,7 @@ const examples = [
     publicView: "the public passport",
     auditEntries: "the history",
     transferChain: "the handovers",
+    earlierTransferChains: "the earlier handovers",
     eolEvent: "the end-of-life record",
     componentGraph: "the component passports",
     qualifiedSeal: "the seal",
@@ -212,6 +204,7 @@ const examples = [
       case "audit_chain":
         return position ? `The history was changed after it was recorded, at entry ${position}.` : "The history was changed after it was recorded.";
       case "transfer_chain":
+        if (c.detail.startsWith("the transfer chain is refused")) return "The handovers do not follow on from one another.";
         return position ? `The signature on handover ${position} does not verify.` : "A handover's signature does not verify.";
       case "input_fidelity": return "The file carries extra content that the other checks would have skipped over.";
       case "component_graph": return "A component passport does not match its reference.";
@@ -257,9 +250,6 @@ const examples = [
       if (missing) {
         result.append(banner("warn", "This proof file is in an older format, or has been edited.",
           `It is missing a part every current proof file carries (${missing[1]}), so the node's own verifier would reject it too. If it was made by an earlier version of Odal Node, generate it again with a current one.`));
-      } else if (unknown?.[1] === "earlierTransferChains") {
-        result.append(banner("warn", "This checker cannot read this proof file yet.",
-          "It is in format 2, which a corrected passport can use when the one it replaced was handed over. Check it with the node's own verifier: odal verify."));
       } else if (unknown) {
         result.append(banner("warn", "This proof file contains a part the format does not define.",
           `It carries "${unknown[1]}", which no proof file has. Rather than check the rest and ignore it, the file is rejected, as the node's own verifier does.`));
@@ -279,7 +269,7 @@ const examples = [
     // so where the green is, not only further down the page. The node calls this
     // "intact, signer not confirmed", and so does this page.
     result.append(
-      outcome.exit === 0
+      failed.length === 0
         ? banner("ok", "Intact. The signer is not confirmed.", "Every check this page can run passed: the file is as it was signed, with the keys it carries. That does not show who holds those keys: compare the issuer's identity with the one it publishes on its own web domain, or check the file with odal verify.")
         : banner("bad", `Tampered. ${failed.length} check${failed.length === 1 ? "" : "s"} failed.`, "Something in the file was changed after it was signed. The failed checks below show where."),
     );
@@ -299,7 +289,8 @@ const examples = [
     fact("File created", fmt(d.manifest.createdAt));
     if (group) fact("Product group", group);
     fact("History entries", String(d.auditEntries.length));
-    fact("Handovers", String(d.transferChain?.transfers.length ?? 0));
+    const chains = [...d.earlierTransferChains, ...(d.transferChain ? [d.transferChain] : [])];
+    fact("Handovers", String(chains.reduce((n, chain) => n + chain.transfers.length, 0)));
     result.append(facts);
 
     const list = el("ul", "m-0 mt-6 list-none space-y-2 p-0");
@@ -310,7 +301,7 @@ const examples = [
         c.status === "pass" ? el("span", "mt-0.5 shrink-0 self-start rounded-md bg-primary-100 px-2 py-0.5 text-xs font-semibold text-primary-800", "Passed")
         : c.status === "fail" ? el("span", "mt-0.5 shrink-0 self-start rounded-md bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800", "Failed")
         : el("span", "mt-0.5 shrink-0 self-start rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-600",
-            c.name === "qualified_seal" && c.detail.includes("not opened") ? "Not checked here" : "Not applicable");
+            c.status === "unconfirmed" || (c.name === "qualified_seal" && c.detail.includes("not opened")) ? "Not checked here" : "Not applicable");
       const text = el("div", "min-w-0");
       text.append(el("p", "m-0 text-sm font-semibold text-neutral-900", label.title));
       text.append(el("p", "m-0 mt-0.5 text-sm text-neutral-600", c.status === "fail" ? plainFailure(c) : label.line));

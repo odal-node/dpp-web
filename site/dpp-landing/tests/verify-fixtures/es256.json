@@ -1,0 +1,151 @@
+{
+  "auditEntries": [
+    {
+      "action": "created",
+      "actor": "api-key",
+      "entryHash": "5b6978d039556dd54f36d635268d2f7ebd5c8e9802fd7bd2587f0b5cf8d66927",
+      "id": "0199a3c2-7b10-7e4a-8d2e-000000000000",
+      "metadata": null,
+      "newStatus": "draft",
+      "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+      "prevHash": "",
+      "previousStatus": null,
+      "timestamp": "2026-09-01T09:00:00Z"
+    },
+    {
+      "action": "published",
+      "actor": "api-key",
+      "entryHash": "888ec44f4b1c611183a8ef397d1981da4fa34533bfcc4807802793a67ec79731",
+      "id": "0199a3c2-7b10-7e4a-8d2e-000000000001",
+      "metadata": null,
+      "newStatus": "active",
+      "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+      "prevHash": "5b6978d039556dd54f36d635268d2f7ebd5c8e9802fd7bd2587f0b5cf8d66927",
+      "previousStatus": null,
+      "timestamp": "2026-09-01T09:05:00.250Z"
+    }
+  ],
+  "didDocuments": {
+    "did:web:node.acme.example": {
+      "@context": [
+        "https://www.w3.org/ns/did/v1",
+        "https://www.w3.org/ns/cid/v1"
+      ],
+      "assertionMethod": [
+        "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:kb2OIpA1x-zECxHH8vaohDfslNkqs6EPX59xCdWH-RE"
+      ],
+      "authentication": [
+        "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:kb2OIpA1x-zECxHH8vaohDfslNkqs6EPX59xCdWH-RE"
+      ],
+      "id": "did:web:node.acme.example",
+      "verificationMethod": [
+        {
+          "controller": "did:web:node.acme.example",
+          "id": "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:kb2OIpA1x-zECxHH8vaohDfslNkqs6EPX59xCdWH-RE",
+          "publicKeyJwk": {
+            "alg": "ES256",
+            "crv": "P-256",
+            "kid": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:kb2OIpA1x-zECxHH8vaohDfslNkqs6EPX59xCdWH-RE",
+            "kty": "EC",
+            "x": "GucWqabDDNyKYk_JKYsT2oifWc7TTvTTRs8esUc_q_I",
+            "y": "zkKX1SBTbtcv3fwVgfO0kMjf2p0ywbtgj-EyicRL8n0"
+          },
+          "type": "JsonWebKey"
+        }
+      ]
+    }
+  },
+  "fullView": {
+    "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6a2IyT0lwQTF4LXpFQ3hISDh2YW9oRGZzbE5rcXM2RVBYNTl4Q2RXSC1SRSJ9.eyJpZCI6IjAxOTlhM2MyLTdiMTAtN2U0YS05YzNkLTJmMWU4YjZhNWQ0MCIsInByb2R1Y3RHcm91cCI6ImJhdHRlcnkiLCJwcm9kdWN0TmFtZSI6IlRlc3QgcGFjayIsInN0YXR1cyI6ImFjdGl2ZSJ9.dp3NK-5Pf9gQUHz_AIPdPKcsfANdJhYqvUEQYWEn3IcltblnjyV7z-qVucXuOeV5kpwPD7P22mwqgEJn_Ey0pw",
+    "payload": {
+      "id": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+      "productGroup": "battery",
+      "productName": "Test pack",
+      "status": "active"
+    }
+  },
+  "manifest": {
+    "contentHashes": {
+      "auditEntries": "1179c56319da24bf40af3af586f03e5aa94af848600e0859eff3df881d4bf38d",
+      "fullView": "a8c4d0d2c8e176b008476bc72218d04465e66633141fe39bf038609c2302d30f",
+      "publicView": "a8c4d0d2c8e176b008476bc72218d04465e66633141fe39bf038609c2302d30f",
+      "transferChain": "786adedd8039b5292c5d5bfcf19ea6a7bde9b5858d7d0000e36d0feb8deb6b77"
+    },
+    "coreVersion": "0.25.0",
+    "createdAt": "2026-09-25T12:00:00Z",
+    "formatVersion": "1",
+    "issuerDid": "did:web:node.acme.example",
+    "nodeVersion": "0.18.0",
+    "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40"
+  },
+  "manifestJws": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6a2IyT0lwQTF4LXpFQ3hISDh2YW9oRGZzbE5rcXM2RVBYNTl4Q2RXSC1SRSJ9.eyJjb250ZW50SGFzaGVzIjp7ImF1ZGl0RW50cmllcyI6IjExNzljNTYzMTlkYTI0YmY0MGFmM2FmNTg2ZjAzZTVhYTk0YWY4NDg2MDBlMDg1OWVmZjNkZjg4MWQ0YmYzOGQiLCJmdWxsVmlldyI6ImE4YzRkMGQyYzhlMTc2YjAwODQ3NmJjNzIyMThkMDQ0NjVlNjY2MzMxNDFmZTM5YmYwMzg2MDljMjMwMmQzMGYiLCJwdWJsaWNWaWV3IjoiYThjNGQwZDJjOGUxNzZiMDA4NDc2YmM3MjIxOGQwNDQ2NWU2NjYzMzE0MWZlMzliZjAzODYwOWMyMzAyZDMwZiIsInRyYW5zZmVyQ2hhaW4iOiI3ODZhZGVkZDgwMzliNTI5MmM1ZDViZmNmMTllYTZhN2JkZTliNTg1OGQ3ZDAwMDBlMzZkMGZlYjhkZWI2Yjc3In0sImNvcmVWZXJzaW9uIjoiMC4yNS4wIiwiY3JlYXRlZEF0IjoiMjAyNi0wOS0yNVQxMjowMDowMFoiLCJmb3JtYXRWZXJzaW9uIjoiMSIsImlzc3VlckRpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUiLCJub2RlVmVyc2lvbiI6IjAuMTguMCIsInBhc3Nwb3J0SWQiOiIwMTk5YTNjMi03YjEwLTdlNGEtOWMzZC0yZjFlOGI2YTVkNDAifQ.qGYyySr1lATtJp7pVxb9J761FMRaTnX5V--aGIM-ABhGSk1ZFke8B3CuL9Oag2dLHS8CCs3rYPsq_uX07B5ETw",
+  "publicView": {
+    "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6a2IyT0lwQTF4LXpFQ3hISDh2YW9oRGZzbE5rcXM2RVBYNTl4Q2RXSC1SRSJ9.eyJpZCI6IjAxOTlhM2MyLTdiMTAtN2U0YS05YzNkLTJmMWU4YjZhNWQ0MCIsInByb2R1Y3RHcm91cCI6ImJhdHRlcnkiLCJwcm9kdWN0TmFtZSI6IlRlc3QgcGFjayIsInN0YXR1cyI6ImFjdGl2ZSJ9.dp3NK-5Pf9gQUHz_AIPdPKcsfANdJhYqvUEQYWEn3IcltblnjyV7z-qVucXuOeV5kpwPD7P22mwqgEJn_Ey0pw",
+    "payload": {
+      "id": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+      "productGroup": "battery",
+      "productName": "Test pack",
+      "status": "active"
+    }
+  },
+  "transferChain": {
+    "originalOperator": {
+      "country": "DE",
+      "did": "did:web:node.acme.example",
+      "euOperatorId": null,
+      "name": "Acme Zellen GmbH",
+      "role": "manufacturer"
+    },
+    "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+    "transfers": [
+      {
+        "completedAt": "2026-09-11T14:30:00.123456Z",
+        "fromOperator": {
+          "country": "DE",
+          "did": "did:web:node.acme.example",
+          "euOperatorId": null,
+          "name": "Acme Zellen GmbH",
+          "role": "manufacturer"
+        },
+        "fromSignature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6a2IyT0lwQTF4LXpFQ3hISDh2YW9oRGZzbE5rcXM2RVBYNTl4Q2RXSC1SRSJ9.eyJmcm9tT3BlcmF0b3IiOnsiY291bnRyeSI6IkRFIiwiZGlkIjoiZGlkOndlYjpub2RlLmFjbWUuZXhhbXBsZSIsImV1T3BlcmF0b3JJZCI6bnVsbCwibmFtZSI6IkFjbWUgWmVsbGVuIEdtYkgiLCJyb2xlIjoibWFudWZhY3R1cmVyIn0sImluaXRpYXRlZEF0IjoiMjAyNi0wOS0xMVQxNDowMDowMFoiLCJwYXNzcG9ydElkIjoiMDE5OWEzYzItN2IxMC03ZTRhLTljM2QtMmYxZThiNmE1ZDQwIiwicmVhc29uIjoicmVwdXJwb3NpbmciLCJ0b09wZXJhdG9yIjp7ImNvdW50cnkiOiJOTCIsImRpZCI6ImRpZDp3ZWI6c2Vjb25kbGlmZS5leGFtcGxlIiwiZXVPcGVyYXRvcklkIjpudWxsLCJuYW1lIjoiU2Vjb25kIExpZmUgU3RvcmFnZSBCViIsInJvbGUiOiJyZXB1cnBvc2VyIn0sInRyYW5zZmVySWQiOiIwMTk5YTNjMi03YjEwLTdlNGEtOWMzZC0wMDAwMDAwMDAwMDEifQ.AXmFj2lhCw-RNleCFQFe9a489F-luU4qdL5IzDE-PecJsGn2OFO05bxw8nPscvA3e6UvUp5m8myWsxn0UQ8Y7w",
+        "initiatedAt": "2026-09-11T14:00:00Z",
+        "nodeAcceptanceAttestation": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6a2IyT0lwQTF4LXpFQ3hISDh2YW9oRGZzbE5rcXM2RVBYNTl4Q2RXSC1SRSJ9.eyJhdHRlc3RzIjoiYWNjZXB0YW5jZSIsImZyb21PcGVyYXRvciI6eyJjb3VudHJ5IjoiREUiLCJkaWQiOiJkaWQ6d2ViOm5vZGUuYWNtZS5leGFtcGxlIiwiZXVPcGVyYXRvcklkIjpudWxsLCJuYW1lIjoiQWNtZSBaZWxsZW4gR21iSCIsInJvbGUiOiJtYW51ZmFjdHVyZXIifSwiaW5pdGlhdGVkQXQiOiIyMDI2LTA5LTExVDE0OjAwOjAwWiIsInBhc3Nwb3J0SWQiOiIwMTk5YTNjMi03YjEwLTdlNGEtOWMzZC0yZjFlOGI2YTVkNDAiLCJyZWFzb24iOiJyZXB1cnBvc2luZyIsInRvT3BlcmF0b3IiOnsiY291bnRyeSI6Ik5MIiwiZGlkIjoiZGlkOndlYjpzZWNvbmRsaWZlLmV4YW1wbGUiLCJldU9wZXJhdG9ySWQiOm51bGwsIm5hbWUiOiJTZWNvbmQgTGlmZSBTdG9yYWdlIEJWIiwicm9sZSI6InJlcHVycG9zZXIifSwidHJhbnNmZXJJZCI6IjAxOTlhM2MyLTdiMTAtN2U0YS05YzNkLTAwMDAwMDAwMDAwMSJ9.mLZrc2aKADSCP-rB2uf2uyX4_18R57Lk4kyLA-4TAc8e77Gp4IJPDPr6T0omHqJ9raI3CA5h6VU6tQk1LJhOCg",
+        "notes": null,
+        "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+        "reason": "repurposing",
+        "toOperator": {
+          "country": "NL",
+          "did": "did:web:secondlife.example",
+          "euOperatorId": null,
+          "name": "Second Life Storage BV",
+          "role": "repurposer"
+        },
+        "transferId": "0199a3c2-7b10-7e4a-9c3d-000000000001"
+      },
+      {
+        "completedAt": "2026-09-12T14:30:00.123456Z",
+        "fromOperator": {
+          "country": "NL",
+          "did": "did:web:secondlife.example",
+          "euOperatorId": null,
+          "name": "Second Life Storage BV",
+          "role": "repurposer"
+        },
+        "fromSignature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6a2IyT0lwQTF4LXpFQ3hISDh2YW9oRGZzbE5rcXM2RVBYNTl4Q2RXSC1SRSJ9.eyJmcm9tT3BlcmF0b3IiOnsiY291bnRyeSI6Ik5MIiwiZGlkIjoiZGlkOndlYjpzZWNvbmRsaWZlLmV4YW1wbGUiLCJldU9wZXJhdG9ySWQiOm51bGwsIm5hbWUiOiJTZWNvbmQgTGlmZSBTdG9yYWdlIEJWIiwicm9sZSI6InJlcHVycG9zZXIifSwiaW5pdGlhdGVkQXQiOiIyMDI2LTA5LTEyVDE0OjAwOjAwWiIsInBhc3Nwb3J0SWQiOiIwMTk5YTNjMi03YjEwLTdlNGEtOWMzZC0yZjFlOGI2YTVkNDAiLCJyZWFzb24iOiJ3YXN0ZUhhbmRvdmVyIiwidG9PcGVyYXRvciI6eyJjb3VudHJ5IjoiREUiLCJkaWQiOiJkaWQ6d2ViOnJlY3ljbGluZy5leGFtcGxlIiwiZXVPcGVyYXRvcklkIjpudWxsLCJuYW1lIjoiUmVjeWNsaW5nIE5vcmQgR21iSCIsInJvbGUiOiJyZWN5Y2xlciJ9LCJ0cmFuc2ZlcklkIjoiMDE5OWEzYzItN2IxMC03ZTRhLTljM2QtMDAwMDAwMDAwMDAyIn0.fp9y0b1pcrxZtKDs_qOmsyELdRVeXVLwCC-XuTkmAkQ80_prRJsrKGl6y21S0FyqZ7JgC8E_pO08BsipHP-JMg",
+        "initiatedAt": "2026-09-12T14:00:00Z",
+        "nodeAcceptanceAttestation": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6a2IyT0lwQTF4LXpFQ3hISDh2YW9oRGZzbE5rcXM2RVBYNTl4Q2RXSC1SRSJ9.eyJhdHRlc3RzIjoiYWNjZXB0YW5jZSIsImZyb21PcGVyYXRvciI6eyJjb3VudHJ5IjoiTkwiLCJkaWQiOiJkaWQ6d2ViOnNlY29uZGxpZmUuZXhhbXBsZSIsImV1T3BlcmF0b3JJZCI6bnVsbCwibmFtZSI6IlNlY29uZCBMaWZlIFN0b3JhZ2UgQlYiLCJyb2xlIjoicmVwdXJwb3NlciJ9LCJpbml0aWF0ZWRBdCI6IjIwMjYtMDktMTJUMTQ6MDA6MDBaIiwicGFzc3BvcnRJZCI6IjAxOTlhM2MyLTdiMTAtN2U0YS05YzNkLTJmMWU4YjZhNWQ0MCIsInJlYXNvbiI6Indhc3RlSGFuZG92ZXIiLCJ0b09wZXJhdG9yIjp7ImNvdW50cnkiOiJERSIsImRpZCI6ImRpZDp3ZWI6cmVjeWNsaW5nLmV4YW1wbGUiLCJldU9wZXJhdG9ySWQiOm51bGwsIm5hbWUiOiJSZWN5Y2xpbmcgTm9yZCBHbWJIIiwicm9sZSI6InJlY3ljbGVyIn0sInRyYW5zZmVySWQiOiIwMTk5YTNjMi03YjEwLTdlNGEtOWMzZC0wMDAwMDAwMDAwMDIifQ.3O9KaIPH4b4WkTe79ho8tOQ8-W469HqSzHWoXUU1hrNbyBxC5b-d9pN04RhJlisDipet9U8gmmpCyowvns-_mw",
+        "notes": null,
+        "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+        "reason": "wasteHandover",
+        "toOperator": {
+          "country": "DE",
+          "did": "did:web:recycling.example",
+          "euOperatorId": null,
+          "name": "Recycling Nord GmbH",
+          "role": "recycler"
+        },
+        "transferId": "0199a3c2-7b10-7e4a-9c3d-000000000002"
+      }
+    ]
+  }
+}

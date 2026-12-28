@@ -94,6 +94,9 @@ function scan(text: string): { unsafeInteger: boolean; duplicates: { path: Path;
   return { unsafeInteger, duplicates };
 }
 
+/** A repeated key at any depth, which the node refuses in a JWS header. The text must be valid JSON. */
+export const hasDuplicateKeys = (text: string): boolean => scan(text).duplicates.length > 0;
+
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
 /** serde_json refuses a lone surrogate in any string, key or value. */
@@ -201,6 +204,7 @@ function oneOf(v: Json | undefined, what: string, allowed: readonly string[]): s
 const ROLES = [
   "manufacturer", "importer", "distributor", "authorisedRepresentative", "fulfilmentServiceProvider",
   "remanufacturer", "repurposer", "preparerForReuse", "repairer", "recycler",
+  "producerResponsibilityOrganisation", "wasteManagementOperator",
 ] as const;
 const REASONS = [
   "sale", "return", "remanufacturing", "repurposing", "preparationForReuse",
@@ -237,6 +241,7 @@ export type Operator = {
   role: string;
   euOperatorId: string | null;
   euOperatorIdScheme: string | null;
+  identifier: Json | null;
   country: string;
   registeredTradeName: string | null;
   postalAddress: string | null;
@@ -265,6 +270,8 @@ export type Dossier = {
   didDocuments: Record<string, Json>;
   auditEntries: AuditEntry[];
   transferChain: TransferChain | null;
+  /** The chains of the passports this one replaced, oldest first: format version 2. */
+  earlierTransferChains: TransferChain[];
   eolEvent: Json | null;
   checkpoint: Json | null;
   calcReceipts: Json[];
@@ -277,7 +284,7 @@ function manifest(v: Json | undefined): Manifest {
   fields(o, "manifest", ["formatVersion", "passportId", "issuerDid", "createdAt", "nodeVersion", "coreVersion", "?rulesetVersion", "contentHashes"], true);
   const hashes = obj(o.contentHashes, "manifest.contentHashes");
   return {
-    formatVersion: str(o.formatVersion, "manifest.formatVersion"),
+    formatVersion: oneOf(o.formatVersion, "manifest.formatVersion", ["1", "2"]),
     passportId: str(o.passportId, "manifest.passportId"),
     issuerDid: str(o.issuerDid, "manifest.issuerDid"),
     createdAt: dateTime(o.createdAt, "manifest.createdAt"),
@@ -315,6 +322,36 @@ function auditEntry(v: Json, n: number): AuditEntry {
   };
 }
 
+/** GS1's check digit over a 13-digit key, which core requires of a GLN. */
+function isGln(s: string): boolean {
+  if (!/^\d{13}$/.test(s)) return false;
+  const sum = [...s.slice(0, 12)].reverse().reduce((t, d, i) => t + Number(d) * (i % 2 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === Number(s[12]);
+}
+
+/**
+ * `ActorIdentifier`: the two schemes core knows are read field by field, and one
+ * from a newer build is kept as it stands.
+ */
+function actorIdentifier(v: Json | undefined, w: string): Json | null {
+  if (v === undefined || v === null) return null;
+  const o = obj(v, w);
+  const scheme = str(o.scheme, `${w}.scheme`);
+  if (scheme === "icd") {
+    const icd = str(o.icd, `${w}.icd`);
+    if (!/^\d{4}$/.test(icd)) throw new Malformed(`${w}.icd: an ICD is four digits`);
+    return { scheme, icd, value: str(o.value, `${w}.value`) };
+  }
+  // An AI this build has not listed is a newer one; no AI at all is nobody's.
+  if (scheme === "gs1" && (typeof o.ai !== "string" || o.ai === "417" || o.ai === "414")) {
+    const ai = str(o.ai, `${w}.ai`);
+    const gln = str(o.gln, `${w}.gln`);
+    if (!isGln(gln)) throw new Malformed(`${w}.gln: not a valid GLN`);
+    return { scheme, ai, gln };
+  }
+  return o;
+}
+
 function operator(v: Json | undefined, w: string): Operator {
   const o = obj(v, w);
   fields(o, w, ["did", "name", "role", "?euOperatorId", "country"], false);
@@ -324,6 +361,7 @@ function operator(v: Json | undefined, w: string): Operator {
     role: oneOf(o.role, `${w}.role`, ROLES),
     euOperatorId: optStr(o.euOperatorId, `${w}.euOperatorId`),
     euOperatorIdScheme: optStr(o.euOperatorIdScheme, `${w}.euOperatorIdScheme`),
+    identifier: actorIdentifier(o.identifier, `${w}.identifier`),
     country: str(o.country, `${w}.country`),
     registeredTradeName: optStr(o.registeredTradeName, `${w}.registeredTradeName`),
     postalAddress: optStr(o.postalAddress, `${w}.postalAddress`),
@@ -331,8 +369,7 @@ function operator(v: Json | undefined, w: string): Operator {
   };
 }
 
-function transfer(v: Json, n: number): Transfer {
-  const w = `transferChain.transfers[${n}]`;
+function transfer(v: Json, w: string): Transfer {
   const o = obj(v, w);
   fields(o, w, ["transferId", "passportId", "fromOperator", "toOperator", "reason", "initiatedAt"], false);
   // `toSignature` is the serde alias the attestation was once stored under.
@@ -355,26 +392,25 @@ function transfer(v: Json, n: number): Transfer {
   };
 }
 
-function transferChain(v: Json | undefined): TransferChain | null {
-  if (v === undefined || v === null) return null;
-  const o = obj(v, "transferChain");
-  fields(o, "transferChain", ["passportId", "originalOperator", "transfers"], false);
-  if (!Array.isArray(o.transfers)) throw new Malformed("transferChain.transfers: expected an array");
+function transferChain(v: Json, w: string): TransferChain {
+  const o = obj(v, w);
+  fields(o, w, ["passportId", "originalOperator", "transfers"], false);
+  if (!Array.isArray(o.transfers)) throw new Malformed(`${w}.transfers: expected an array`);
   return {
-    passportId: uuid(o.passportId, "transferChain.passportId"),
-    originalOperator: operator(o.originalOperator, "transferChain.originalOperator"),
-    transfers: o.transfers.map(transfer),
+    passportId: uuid(o.passportId, `${w}.passportId`),
+    originalOperator: operator(o.originalOperator, `${w}.originalOperator`),
+    transfers: o.transfers.map((t, n) => transfer(t, `${w}.transfers[${n}]`)),
   };
 }
 
 /** Struct paths where a repeated key is a serde error rather than last-wins. */
 const TYPED_PATH = [
-  /^$/, /^manifest$/, /^(fullView|publicView)$/, /^auditEntries\.\d+$/, /^transferChain$/,
-  /^transferChain\.originalOperator$/, /^transferChain\.transfers\.\d+(\.(fromOperator|toOperator))?$/,
+  /^$/, /^manifest$/, /^(fullView|publicView)$/, /^auditEntries\.\d+$/,
+  /^(transferChain|earlierTransferChains\.\d+)(\.originalOperator|\.transfers\.\d+(\.(fromOperator|toOperator))?)?$/,
 ];
 
 /** Parse raw text into the typed dossier, or throw Malformed / Unsupported. */
-export function parseDossier(text: string): { raw: Json; dossier: Dossier } {
+export function parseDossier(text: string): { raw: Json; dossier: Dossier; duplicateKey?: string } {
   let raw: Json;
   try {
     raw = JSON.parse(text);
@@ -385,17 +421,25 @@ export function parseDossier(text: string): { raw: Json; dossier: Dossier } {
   const { unsafeInteger, duplicates } = scan(text);
   const typedDup = duplicates.find((d) => TYPED_PATH.some((re) => re.test(d.path.join("."))));
   if (typedDup) throw new Malformed(`duplicate field \`${typedDup.key}\``);
+  // Kept for a refused transfer chain, where the node reads the whole document
+  // for repeated keys.
+  const anyDuplicate = duplicates[0]?.key;
   if (unsafeInteger) {
     throw new Unsupported("the file contains an integer larger than a browser can hold exactly, so its canonical form cannot be reproduced here");
   }
 
   const o = obj(raw, "dossier");
-  fields(o, "dossier", ["manifest", "manifestJws", "fullView", "publicView", "didDocuments", "auditEntries", "?transferChain", "?eolEvent", "?checkpoint", "?calcReceipts", "?componentGraph", "?qualifiedSeal"], true);
+  fields(o, "dossier", ["manifest", "manifestJws", "fullView", "publicView", "didDocuments", "auditEntries", "?transferChain", "?earlierTransferChains", "?eolEvent", "?checkpoint", "?calcReceipts", "?componentGraph", "?qualifiedSeal"], true);
   if (!Array.isArray(o.auditEntries)) throw new Malformed("auditEntries: expected an array");
   if ("calcReceipts" in o && !Array.isArray(o.calcReceipts)) throw new Malformed("calcReceipts: expected an array");
+  if ("earlierTransferChains" in o && !Array.isArray(o.earlierTransferChains)) {
+    throw new Malformed("earlierTransferChains: expected an array");
+  }
+  const earlier = (o.earlierTransferChains as Json[] | undefined) ?? [];
 
   return {
     raw,
+    duplicateKey: anyDuplicate,
     dossier: {
       manifest: manifest(o.manifest),
       manifestJws: str(o.manifestJws, "manifestJws"),
@@ -403,7 +447,8 @@ export function parseDossier(text: string): { raw: Json; dossier: Dossier } {
       publicView: signedLayer(o.publicView, "publicView"),
       didDocuments: obj(o.didDocuments, "didDocuments"),
       auditEntries: o.auditEntries.map(auditEntry),
-      transferChain: transferChain(o.transferChain),
+      transferChain: o.transferChain === undefined || o.transferChain === null ? null : transferChain(o.transferChain, "transferChain"),
+      earlierTransferChains: earlier.map((c, n) => transferChain(c, `earlierTransferChains[${n}]`)),
       eolEvent: optValue(o.eolEvent),
       checkpoint: optValue(o.checkpoint),
       calcReceipts: (o.calcReceipts as Json[] | undefined) ?? [],
@@ -448,6 +493,7 @@ const operatorValue = (p: Operator): Obj => ({
   role: p.role,
   euOperatorId: p.euOperatorId,
   ...some("euOperatorIdScheme", p.euOperatorIdScheme),
+  ...some("identifier", p.identifier),
   country: p.country,
   ...some("registeredTradeName", p.registeredTradeName),
   ...some("postalAddress", p.postalAddress),
@@ -485,6 +531,7 @@ export const dossierValue = (d: Dossier): Obj => ({
   didDocuments: d.didDocuments,
   auditEntries: d.auditEntries.map(auditValue),
   ...some("transferChain", d.transferChain && chainValue(d.transferChain)),
+  ...(d.earlierTransferChains.length ? { earlierTransferChains: d.earlierTransferChains.map(chainValue) } : {}),
   ...some("eolEvent", d.eolEvent),
   ...some("checkpoint", d.checkpoint),
   ...(d.calcReceipts.length ? { calcReceipts: d.calcReceipts } : {}),
