@@ -19,6 +19,7 @@ const description =
 
 const examples = [
   { file: "04-valid-full-lifecycle.json", label: "A genuine passport" },
+  { file: "12-signed-by-somebody-else.json", label: "Signed by somebody else" },
   { file: "05-tampered-signature.json", label: "A forged signature" },
   { file: "06-tampered-audit-entry.json", label: "An edited history" },
   { file: "08-hidden-field-injection.json", label: "A hidden field" },
@@ -75,7 +76,7 @@ const examples = [
 
       <div class="rounded-xl bg-primary-900 p-5 text-primary-200">
         <p class="m-0 text-xs font-semibold uppercase tracking-widest text-primary-300">No file to hand?</p>
-        <p class="m-0 mt-2 text-sm">Try one of these. The tampered ones were each changed after signing.</p>
+        <p class="m-0 mt-2 text-sm">Try one of these. The page holds the example company's published keys, so it can say whether that company signed.</p>
         <ul class="m-0 mt-4 list-none space-y-2 p-0">
           {examples.map((e) => (
             <li class="m-0">
@@ -114,8 +115,9 @@ const examples = [
         <p class="m-0 mt-2 text-sm text-neutral-600">
           The file carries a copy of the issuer's identity document. To tie the
           keys to a company, compare it with the one that company publishes on
-          its own web domain. The node's own verifier makes that comparison;
-          this page cannot, because it contacts no other website.
+          its own web domain. The node's own verifier makes that comparison.
+          This page makes it for its example company only, because it contacts
+          no other website.
         </p>
       </li>
       <li class="card m-0 p-5">
@@ -158,7 +160,8 @@ const examples = [
 </style>
 
 <script>
-  import { verifyDossierText, type Check, type Outcome } from "../lib/verify/verify.ts";
+  import { verdict, verifyForPage } from "../lib/verify/verdict.ts";
+  import type { Check, Outcome } from "../lib/verify/verify.ts";
 
   const result = document.getElementById("result")!;
   const MAX_BYTES = 20 * 1024 * 1024;
@@ -174,7 +177,7 @@ const examples = [
     calc_receipts: { title: "Calculation receipts", line: "Proof of how computed figures were produced. Not used yet." },
     component_graph: { title: "Component passports", line: "The passports of the parts this product is made of." },
     qualified_seal: { title: "Qualified electronic seal", line: "A legally recognised seal. Not opened in the browser." },
-    issuer_key: { title: "Issuer's own key", line: "Whether the signing key is the one the issuer publishes. This page does not look it up." },
+    issuer_key: { title: "Issuer's own key", line: "Whether the signing keys are ones the issuer publishes. This page can tell for its example company only." },
     input_fidelity: { title: "Nothing hidden in the file", line: "The file holds nothing the other checks would have skipped over." },
   };
 
@@ -208,6 +211,7 @@ const examples = [
         return position ? `The signature on handover ${position} does not verify.` : "A handover's signature does not verify.";
       case "input_fidelity": return "The file carries extra content that the other checks would have skipped over.";
       case "component_graph": return "A component passport does not match its reference.";
+      case "issuer_key": return "The keys that signed this file are not ones the issuer publishes.";
       default: return "This file uses a part this checker cannot verify yet.";
     }
   }
@@ -263,16 +267,8 @@ const examples = [
       return;
     }
 
-    const failed = outcome.checks.filter((c) => c.status === "fail");
-    // A pass is about the file, not the company: anyone can make a file that
-    // passes, signed with their own keys and naming any issuer. The banner says
-    // so where the green is, not only further down the page. The node calls this
-    // "intact, signer not confirmed", and so does this page.
-    result.append(
-      failed.length === 0
-        ? banner("ok", "Intact. The signer is not confirmed.", "Every check this page can run passed: the file is as it was signed, with the keys it carries. That does not show who holds those keys: compare the issuer's identity with the one it publishes on its own web domain, or check the file with odal verify.")
-        : banner("bad", `Tampered. ${failed.length} check${failed.length === 1 ? "" : "s"} failed.`, "Something in the file was changed after it was signed. The failed checks below show where."),
-    );
+    const said = verdict(outcome);
+    result.append(banner(said.tone, said.heading, said.body));
 
     const d = outcome.dossier;
     const group = typeof (d.fullView.payload as Record<string, unknown>)?.productGroup === "string"
@@ -320,7 +316,7 @@ const examples = [
 
   async function check(text: string, source: string) {
     result.replaceChildren(el("p", "m-0 text-sm text-neutral-600", "Checking…"));
-    render(await verifyDossierText(text), source);
+    render(await verifyForPage(text), source);
   }
 
   // Show what is being checked: the text lands in the paste box, which is
