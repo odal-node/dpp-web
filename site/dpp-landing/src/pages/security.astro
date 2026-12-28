@@ -35,7 +35,7 @@ const protections = [
   },
   {
     title: "Safe by default",
-    body: "A node will not start with the sample admin login or key-store passphrase, or with an empty passphrase, and it reports which of the services it relies on are real and which are stand-ins.",
+    body: "A node will not start with the sample admin login or key-store passphrase, unless the operator switches that check off for a local node, and never with an empty passphrase. It reports which of the services it relies on are real and which are stand-ins.",
   },
   {
     title: "Releases that list their contents",
@@ -82,6 +82,16 @@ const protections = [
         </li>
       ))}
     </ul>
+  </Section>
+
+  <Section eyebrow="Independent audit" title="Nobody outside the project has audited it yet.">
+    <p>
+      Odal Node is developed with AI coding assistants under one maintainer.
+      How it is made, and what you can check yourself, is on one page:{" "}
+      <a href="https://github.com/odal-node/.github/blob/main/HOW-ITS-MADE.md" rel="noopener">
+        how this software is made<ExternalArrow class="ml-1" />
+      </a>.
+    </p>
   </Section>
 
   <Section eyebrow="More detail" title="Where to read further." tone="tinted">
