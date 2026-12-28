@@ -15,18 +15,42 @@ Every passport is signed with the operator's key, so anyone can check it against
 - the passport's audit trail;
 - where they exist: the [transfer chain](/guides/transfer), the end-of-life record, calculation receipts, the component tree and the qualified seal.
 
+A corrected passport whose predecessor was handed over also carries those earlier handovers. Such a dossier has format version `2`, which a verifier older than v0.18.0 refuses.
+
 ```bash
 odal passport evidence <id> -o dossier.json   # generate and store a dossier
 ```
 
+## The issuer's key comes from outside the file
+
+A dossier carries the keys its signatures are checked with. Anybody can change a dossier, put a key of their own in the issuer's place and sign it again, and every signature then checks out. So a dossier counts as verified only when the issuer also publishes the key that signed it, in a DID document that does not come from the dossier. This is the `issuer_key` check.
+
 ## Three ways to check one
 
-- **Against the node**: `odal verify <dossier-id|file>`. The node's verifier checks every signature, the audit chain link by link, the transfer chain and, where present, the qualified seal. `odal verify --offline <file>` runs the same verifier on your own machine, without the node.
-- **In a browser**: [odal-node.io/verify](https://odal-node.io/verify) runs the same checks in the page, offline. The file is not uploaded. Its verdicts are tested against the node verifier's own on every change to the site. It reports a qualified seal as not checked rather than guessing. It checks Ed25519 signatures only: a dossier from a node that signs with an ECDSA key is not checked there yet, so use `odal verify --offline` for one.
-- **By hand**: every signature is a JSON Web Signature, checkable with any JOSE library against the keys in the included DID documents; the manifest's hashes are taken over canonical JSON (RFC 8785).
+- **Against the node**: `odal verify <dossier-id|file>`. The node's verifier checks every signature, the audit chain link by link, the transfer chain and, where present, the qualified seal. For the issuer's key it uses its own key store for its own dossiers, and the published DID document for any other issuer.
+- **Without the node**: `odal verify --offline` runs the same checks on your own machine. Give it the issuer's DID document, got from the issuer and not together with the dossier:
+
+  ```bash
+  odal verify dossier.json --offline --did-file issuer.json
+  odal verify dossier.json --offline --did-url https://<issuer>/.well-known/did.json
+  ```
+
+  Without either, the answer is `INTACT, SIGNER NOT CONFIRMED`.
+- **In a browser**: [odal-node.io/verify](https://odal-node.io/verify) checks the file in the page, and does not upload it. It checks less than `odal verify`: it does not confirm the issuer's key, does not check ECDSA signatures or a qualified seal, and does not read format version `2`.
+
+Every signature is a JSON Web Signature and the manifest's hashes are taken over canonical JSON (RFC 8785), so you can also check one with your own code.
+
+`odal verify` exits with:
+
+| Code | Meaning |
+|---|---|
+| `0` | Verified: every check passed or did not apply |
+| `1` | A check failed. A dossier signed with a key since revoked as compromised ends here |
+| `2` | The dossier, or the file given with `--did-file`, could not be read |
+| `3` | Intact, but the signer is not confirmed |
 
 <Aside type="caution" title="What a dossier does not prove">
-A valid dossier proves the file is intact and was signed by the keys it names. It does not prove who controls those keys: compare the included DID document with the one the operator publishes on its own domain.
+It cannot show that the issuing operator did not rewrite its own history before making it. A verified dossier shows tampering by anyone except its issuer.
 </Aside>
 
 ## When the node is down

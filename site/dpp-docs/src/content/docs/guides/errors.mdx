@@ -24,7 +24,7 @@ The `type` identifies the problem and stays stable; `title` and `detail` are for
 
 | `type` (after `https://problems.odal-node.io/`) | Status | What it means | What to do |
 |---|---|---|---|
-| `bad-request` | 400 | The request is malformed | Check the body and parameters against the [API reference](/api) |
+| `bad-request` | 400 | The request is malformed, or its JSON is nested deeper than 64 levels | Check the body and parameters against the [API reference](/api) |
 | `unauthorized` | 401 | No valid credential was presented | Send `Authorization: Bearer <api-key>`; a key may have been revoked or expired |
 | `forbidden` | 403 | The credential is valid but its scope does not allow this | Use a key with the needed scope (read, write or admin) |
 | `not-found` | 404 | No such passport or resource | Check the ID |
@@ -39,6 +39,8 @@ The `type` identifies the problem and stays stable; `title` and `detail` are for
 ## Retrying safely
 
 Many write routes accept an `Idempotency-Key` header (and `odal --idempotency-key <key>` sends one). Retrying a request with the same key cannot create a duplicate: the node returns the first result, or `idempotent-request-in-flight` while the first is still running.
+
+A key belongs to the request it was first sent with. The same key with a changed body, or on another passport, is a `422`, so give each request a key of its own.
 
 ## Read next
 

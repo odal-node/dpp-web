@@ -51,6 +51,12 @@ The background pass reports which seals are due. It renews them only when `SEAL_
 
 With `TRUSTED_LIST_REFRESH=on`, the node also fetches and verifies the EU trusted lists daily, so a seal's report can say whether its certificate comes from a qualified provider. For the local sealer, the answer is no.
 
+The report also says how far the check got:
+
+- `trustedListCoverage` separates the territories whose list is verified, unavailable or not yet read. Germany's list cannot be verified yet, and the node reports it as unchecked.
+- A list older than 14 days no longer qualifies a seal.
+- `trustedListAnchor`, on `GET /vault/api/v1/seal`, says whether the certificates this release uses to check the EU's list of lists are still the current ones (`current`, `superseded` or `unknown`). If they are superseded, upgrade.
+
 ## In a proof file
 
 An [evidence dossier](/guides/verification) carries the seal, who issued it and the level its bytes carry. The node's verifier checks it; the browser verifier reports it as not checked rather than guessing.

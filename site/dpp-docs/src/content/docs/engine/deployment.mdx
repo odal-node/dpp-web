@@ -22,7 +22,7 @@ The recommended shape is the bundled compose stack on one machine per operator, 
 
 ## 1. Decide the two addresses
 
-- **`api.<your-domain>`**: the node's API, for you and your systems. `DID_WEB_BASE_URL` must be the public HTTPS origin that serves `/.well-known/did.json` here.
+- **`api.<your-domain>`**: the node's API, for you and your systems. `DID_WEB_BASE_URL` must be the public HTTPS origin that serves `/.well-known/did.json` here, without a path: give each node a host name or a public port of its own.
 - **`dpp.<your-domain>`**: the resolver, the address printed on your products. This is `RESOLVER_BASE_URL`.
 
 <Aside type="caution" title="Decide the resolver address once">

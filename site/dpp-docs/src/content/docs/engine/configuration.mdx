@@ -19,7 +19,7 @@ A node is configured entirely through environment variables. The engine reposito
 | `DATABASE_URL` | PostgreSQL connection for the node's application role. The node refuses to start if this connects as a superuser, because the append-only audit trigger cannot bind one |
 | `KEY_STORE_PATH` | Where the encrypted signing-key file is written (a path, not a secret) |
 | `KEY_STORE_PASSPHRASE` | Protects the key store. Generate it (`openssl rand -base64 32`); an empty value or the old template value stops the node |
-| `DID_WEB_BASE_URL` | The public origin your `did:web` identity is served from |
+| `DID_WEB_BASE_URL` | The public origin your `did:web` identity is served from: an `http` or `https` address with a host, and a port if needed. No path: the node does not start with one |
 | `RESOLVER_BASE_URL` | The resolver's public origin, printed onto products. Required by the node and the resolver, with no default |
 
 With the bundled compose file, `DATABASE_POSTGRES_PASS` (superuser, used for container setup and migrations) and `DATABASE_APP_PASS` (the node's role) are set once and the connection URLs are built from them.
@@ -56,7 +56,7 @@ Read by Docker Compose when it starts the stack, not by the node.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `DATABASE_MIGRATE_URL` | unset | A privileged connection; if set, the node runs migrations at start-up and never keeps this connection open |
+| `DATABASE_MIGRATE_URL` | unset | A privileged connection; if set, the node runs migrations at start-up and never keeps this connection open. The bundled compose file gives it to a one-off `migrate` step (`dpp-node migrate`) instead of to the node |
 | `NODE_PORT` | `8001` | The node's port, serving `/vault`, `/identity` and `/integrator` |
 | `LOG_LEVEL` | `info` | Log filter |
 | `LOG_FORMAT` | JSON | `pretty` for human-readable logs |

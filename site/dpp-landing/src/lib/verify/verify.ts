@@ -3,10 +3,13 @@
 // Runs the node's checks in the node's order, each independently, so one
 // tamper flips the check it touches and not the rest. Nothing is fetched and
 // nothing is sent: every key comes from the DID documents embedded in the
-// file, exactly as the node's own offline verifier trusts them.
+// file, so a pass says the file is intact and not who signed it.
 //
-// Two deliberate differences from the node, both reported, never hidden:
+// Differences from the node, all reported or stated on the page:
 //
+//   - `issuer_key` is not checked. The node (0.18.0) compares the keys with the
+//     issuer's published DID document, which this page may not fetch.
+//   - Format version 2 (`earlierTransferChains`) is not read yet.
 //   - `qualified_seal` is not opened. The node reads a CAdES seal with a seal
 //     inspector; the browser has none, which the node itself reports as
 //     "not opened" rather than failed.

@@ -114,7 +114,8 @@ const examples = [
         <p class="m-0 mt-2 text-sm text-neutral-600">
           The file carries a copy of the issuer's identity document. To tie the
           keys to a company, compare it with the one that company publishes on
-          its own web domain.
+          its own web domain. The node's own verifier makes that comparison;
+          this page cannot, because it contacts no other website.
         </p>
       </li>
       <li class="card m-0 p-5">
@@ -134,10 +135,12 @@ const examples = [
         </p>
       </li>
       <li class="card m-0 p-5">
-        <h3 class="m-0 text-base font-semibold text-neutral-900">It agrees with the node, by test</h3>
+        <h3 class="m-0 text-base font-semibold text-neutral-900">It follows the node, by test</h3>
         <p class="m-0 mt-2 text-sm text-neutral-600">
-          This checker mirrors the verifier inside Odal Node. Every change to
-          this site is tested against verdicts that verifier produced.
+          This checker follows the verifier inside Odal Node, and every change
+          to this site is tested against verdicts that verifier produced. The
+          node also checks the issuer's key, and reads a newer file format that
+          this page does not.
         </p>
       </li>
     </ul>
@@ -254,6 +257,9 @@ const examples = [
       if (missing) {
         result.append(banner("warn", "This proof file is in an older format, or has been edited.",
           `It is missing a part every current proof file carries (${missing[1]}), so the node's own verifier would reject it too. If it was made by an earlier version of Odal Node, generate it again with a current one.`));
+      } else if (unknown?.[1] === "earlierTransferChains") {
+        result.append(banner("warn", "This checker cannot read this proof file yet.",
+          "It is in format 2, which a corrected passport can use when the one it replaced was handed over. Check it with the node's own verifier: odal verify."));
       } else if (unknown) {
         result.append(banner("warn", "This proof file contains a part the format does not define.",
           `It carries "${unknown[1]}", which no proof file has. Rather than check the rest and ignore it, the file is rejected, as the node's own verifier does.`));
@@ -268,12 +274,13 @@ const examples = [
     }
 
     const failed = outcome.checks.filter((c) => c.status === "fail");
-    // "Verified" is about the file, not the company: anyone can make a file that
+    // A pass is about the file, not the company: anyone can make a file that
     // passes, signed with their own keys and naming any issuer. The banner says
-    // so where the green is, not only further down the page.
+    // so where the green is, not only further down the page. The node calls this
+    // "intact, signer not confirmed", and so does this page.
     result.append(
       outcome.exit === 0
-        ? banner("ok", "Verified. Every check passed.", "The file is intact and was signed with the keys it carries. That does not show who holds those keys: compare the issuer's identity with the one it publishes on its own web domain.")
+        ? banner("ok", "Intact. The signer is not confirmed.", "Every check this page can run passed: the file is as it was signed, with the keys it carries. That does not show who holds those keys: compare the issuer's identity with the one it publishes on its own web domain, or check the file with odal verify.")
         : banner("bad", `Tampered. ${failed.length} check${failed.length === 1 ? "" : "s"} failed.`, "Something in the file was changed after it was signed. The failed checks below show where."),
     );
 
