@@ -48,7 +48,11 @@ The node also accepts signed ruleset bundles (`odal ruleset reload`) and reports
 
 ## Writing a plugin
 
-A plugin is a Rust crate compiled to `wasm32-wasip1` against the core's plugin SDK. The SDK generates the interface the node calls and a `describe()` export the node checks before it sends anything to the plugin. The battery plugin in the core repository is the reference implementation.
+A plugin is a Rust crate that implements one trait from the core's plugin SDK. From core 0.26.0 it compiles to a WebAssembly component for `wasm32-unknown-unknown`, which is given no access to files, the network or a clock. The [SDK's README](https://github.com/odal-node/dpp-core/blob/main/crates/dpp-plugin-sdk/README.md) has the build settings, and the battery plugin in the core repository is the reference implementation.
+
+<Aside type="caution" title="Building for a node">
+Node 0.18.0 is built on core 0.25.0 and does not load a component. A plugin for that node is built against the 0.25.0 SDK, for `wasm32-wasip1`.
+</Aside>
 
 ## All of it is open
 
