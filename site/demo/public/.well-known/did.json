@@ -1,0 +1,27 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/did/v1",
+    "https://www.w3.org/ns/cid/v1"
+  ],
+  "assertionMethod": [
+    "did:web:demo.odal-node.io#urn:ietf:params:oauth:jwk-thumbprint:sha-256:NCP9WRbzPOBOjhlR4KSgHiL2BI2D8FFPjR_jeN-_iGs"
+  ],
+  "authentication": [
+    "did:web:demo.odal-node.io#urn:ietf:params:oauth:jwk-thumbprint:sha-256:NCP9WRbzPOBOjhlR4KSgHiL2BI2D8FFPjR_jeN-_iGs"
+  ],
+  "id": "did:web:demo.odal-node.io",
+  "verificationMethod": [
+    {
+      "controller": "did:web:demo.odal-node.io",
+      "id": "did:web:demo.odal-node.io#urn:ietf:params:oauth:jwk-thumbprint:sha-256:NCP9WRbzPOBOjhlR4KSgHiL2BI2D8FFPjR_jeN-_iGs",
+      "publicKeyJwk": {
+        "alg": "EdDSA",
+        "crv": "Ed25519",
+        "kid": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:NCP9WRbzPOBOjhlR4KSgHiL2BI2D8FFPjR_jeN-_iGs",
+        "kty": "OKP",
+        "x": "iBZeIZHrp85H8f17nwIBe_NnWO6932h0f-My1gbTbsI"
+      },
+      "type": "JsonWebKey"
+    }
+  ]
+}

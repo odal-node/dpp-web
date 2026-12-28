@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 import { belongsTo, companyDomain, confirm, didHost } from "../src/lib/verify/confirm.ts";
+import { verifyForPage } from "../src/lib/verify/verdict.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const example = (file: string) => read(`../public/verify/examples/${file}`);
@@ -73,6 +74,31 @@ test("a file that is not this address's key list proves nothing either way", asy
       assert.equal(report, null);
     }
   }
+});
+
+// The demo company: two files published apart, which have to stay a pair.
+test("the demo company's file is confirmed by the key list its address publishes", async () => {
+  const file = read("../public/verify/demo/demo-company.json");
+  const list = JSON.parse(read("../../demo/public/.well-known/did.json"));
+
+  const first = await verifyForPage(file);
+  assert.equal(first.kind, "report");
+  if (first.kind === "report") assert.equal(first.exit, 3, "no built-in keys: it starts neutral");
+
+  const demo = didHost(list.id)!;
+  assert.equal(demo, "demo.odal-node.io");
+  assert.ok(belongsTo(demo, companyDomain("odal-node.io")!));
+  const { said } = await confirm(file, list, demo, { from: "address", at });
+  assert.equal(said.heading, "Signed by demo.odal-node.io.");
+
+  assert.match(read("../../demo/public/_headers"), /\n\/\.well-known\/did\.json\n  Access-Control-Allow-Origin: \*\n/);
+});
+
+test("the demo file's public view holds no field that has a narrower audience", () => {
+  const shown = JSON.parse(read("../public/verify/demo/demo-company.json")).publicView.payload;
+  const narrower = JSON.parse(read("../src/data/product-groups/battery.json")).disclosure;
+  const leaked = [...Object.keys(shown), ...Object.keys(shown.productGroupData)].filter((k) => k in narrower);
+  assert.deepEqual(leaked, []);
 });
 
 // ── the frame that makes the request ─────────────────────────────────────────
