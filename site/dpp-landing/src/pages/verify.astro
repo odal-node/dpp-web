@@ -21,6 +21,9 @@ const description =
 
 const examples = [
   { file: "04-valid-full-lifecycle.json", label: "A genuine passport" },
+  // Checked as a visitor's own file is: its keys are published at
+  // demo.odal-node.io (site/demo), so the website has to be typed.
+  { file: "/verify/demo/demo-company.json", label: "From our demo company" },
   { file: "12-signed-by-somebody-else.json", label: "Signed by somebody else" },
   { file: "05-tampered-signature.json", label: "A forged signature" },
   { file: "06-tampered-audit-entry.json", label: "An edited history" },
@@ -79,7 +82,7 @@ const examples = [
 
       <div class="rounded-xl bg-primary-900 p-5 text-primary-200">
         <p class="m-0 text-xs font-semibold uppercase tracking-widest text-primary-300">No file to hand?</p>
-        <p class="m-0 mt-2 text-sm">Try one of these. The page holds the example company's published keys, so it can say whether that company signed.</p>
+        <p class="m-0 mt-2 text-sm">Try one of these. The page holds the example company's published keys, so it can say whether that company signed. For the demo company, type odal-node.io when asked.</p>
         <ul class="m-0 mt-4 list-none space-y-2 p-0">
           {examples.map((e) => (
             <li class="m-0">
@@ -530,7 +533,7 @@ const examples = [
       // proof file", which blames the example rather than the request.
       let res: Response;
       try {
-        res = await fetch(`/verify/examples/${name}`);
+        res = await fetch(name.startsWith("/") ? name : `/verify/examples/${name}`);
       } catch {
         result.replaceChildren(banner("neutral", "The example could not be loaded.", "Check your connection and try again."));
         return;

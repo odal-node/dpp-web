@@ -1,0 +1,419 @@
+{
+  "auditEntries": [
+    {
+      "action": "created",
+      "actor": "api-key",
+      "entryHash": "d200bfe104c5c3b03082c89354398ab861f96e9443c9ea1555f410444b434142",
+      "id": "0199a3c2-7b10-7e4a-8d2e-000000000100",
+      "metadata": null,
+      "newStatus": "draft",
+      "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d50",
+      "prevHash": "",
+      "previousStatus": null,
+      "timestamp": "2026-12-28T09:00:00Z"
+    },
+    {
+      "action": "published",
+      "actor": "api-key",
+      "entryHash": "a5d0ae93d273f3a430169051f875ae3a399d463625b623bec0f41f329aec5955",
+      "id": "0199a3c2-7b10-7e4a-8d2e-000000000101",
+      "metadata": null,
+      "newStatus": "active",
+      "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d50",
+      "prevHash": "d200bfe104c5c3b03082c89354398ab861f96e9443c9ea1555f410444b434142",
+      "previousStatus": null,
+      "timestamp": "2026-12-28T09:05:00Z"
+    }
+  ],
+  "didDocuments": {
+    "did:web:demo.odal-node.io": {
+      "@context": [
+        "https://www.w3.org/ns/did/v1",
+        "https://www.w3.org/ns/cid/v1"
+      ],
+      "assertionMethod": [
+        "did:web:demo.odal-node.io#urn:ietf:params:oauth:jwk-thumbprint:sha-256:NCP9WRbzPOBOjhlR4KSgHiL2BI2D8FFPjR_jeN-_iGs"
+      ],
+      "authentication": [
+        "did:web:demo.odal-node.io#urn:ietf:params:oauth:jwk-thumbprint:sha-256:NCP9WRbzPOBOjhlR4KSgHiL2BI2D8FFPjR_jeN-_iGs"
+      ],
+      "id": "did:web:demo.odal-node.io",
+      "verificationMethod": [
+        {
+          "controller": "did:web:demo.odal-node.io",
+          "id": "did:web:demo.odal-node.io#urn:ietf:params:oauth:jwk-thumbprint:sha-256:NCP9WRbzPOBOjhlR4KSgHiL2BI2D8FFPjR_jeN-_iGs",
+          "publicKeyJwk": {
+            "alg": "EdDSA",
+            "crv": "Ed25519",
+            "kid": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:NCP9WRbzPOBOjhlR4KSgHiL2BI2D8FFPjR_jeN-_iGs",
+            "kty": "OKP",
+            "x": "iBZeIZHrp85H8f17nwIBe_NnWO6932h0f-My1gbTbsI"
+          },
+          "type": "JsonWebKey"
+        }
+      ]
+    }
+  },
+  "fullView": {
+    "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6ZGVtby5vZGFsLW5vZGUuaW8jdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6TkNQOVdSYnpQT0JPamhsUjRLU2dIaUwyQkkyRDhGRlBqUl9qZU4tX2lHcyJ9.eyJiYXRjaElkIjoiVkJYLUVWLTIwMjYtMDQyMSIsImNvbW1vZGl0eUNvZGUiOiI4NTA3NjAwMCIsImlkIjoiMDE5OWEzYzItN2IxMC03ZTRhLTljM2QtMmYxZThiNmE1ZDUwIiwibGlmZVN0YXR1cyI6Im9yaWdpbmFsIiwibWFudWZhY3R1cmVyIjp7ImFkZHJlc3MiOiJXZXJrc3RyYXNzZSA1LCA4NTA1NSBJbmdvbHN0YWR0LCBERSIsImRpZFdlYlVybCI6Imh0dHBzOi8vZGVtby5vZGFsLW5vZGUuaW8vLndlbGwta25vd24vZGlkLmpzb24iLCJuYW1lIjoiTXVzdGVyemVsbGUgR21iSCJ9LCJtYXRlcmlhbHMiOlt7ImNvdW50cnlPZk9yaWdpbiI6IkRFIiwibmFtZSI6IkxpdGhpdW0gTmlja2VsIE1hbmdhbmVzZSBDb2JhbHQgT3hpZGUgKE5NQyA4MTEpIiwicmVjeWNsZWRQY3QiOjEzLCJ3ZWlnaHRLZyI6MjEwfSx7ImNvdW50cnlPZk9yaWdpbiI6IkRFIiwibmFtZSI6IkdyYXBoaXRlL3NpbGljb24gYW5vZGUiLCJyZWN5Y2xlZFBjdCI6NCwid2VpZ2h0S2ciOjk1fSx7ImNvdW50cnlPZk9yaWdpbiI6IkRFIiwibmFtZSI6IkFsdW1pbml1bSBwYWNrIGhvdXNpbmciLCJyZWN5Y2xlZFBjdCI6NzEsIndlaWdodEtnIjo4NX1dLCJwbGFjZWRPbk1hcmtldERhdGUiOiIyMDI2LTA3LTAxIiwicHJvZHVjdEdyb3VwIjoiYmF0dGVyeSIsInByb2R1Y3RHcm91cERhdGEiOnsiYW5vZGVNYXRlcmlhbCI6W3siY2FzTnVtYmVyIjoiNzc4Mi00Mi01IiwibmFtZSI6IkdyYXBoaXRlIiwid2VpZ2h0UGN0Ijo5MH0seyJjYXNOdW1iZXIiOiIxMDA5Ny0yOC02IiwibmFtZSI6IlNpbGljb24gb3hpZGUiLCJ3ZWlnaHRQY3QiOjZ9LHsiY2FzTnVtYmVyIjoiOTAwMy01NS04IiwibmFtZSI6IlNCUi9DTUMgYmluZGVyIiwid2VpZ2h0UGN0Ijo0fV0sImJhdHRlcnlDaGVtaXN0cnkiOiJOTUMiLCJiYXR0ZXJ5TW9kZWxJZCI6IlZCWC1FVjc1LU5NQzgxMS1QNFM5NiIsImJhdHRlcnlQYXNzcG9ydE51bWJlciI6IlVSTjpPREw6QkFUVDowOTU5MDAwMDAwMDA0NTpWQlgtRVYtMjAyNi0wNDIxIiwiYmF0dGVyeVN0YXR1cyI6Im9yaWdpbmFsIiwiYmF0dGVyeVR5cGUiOiJldiIsImJhdHRlcnlXZWlnaHRLZyI6NDY4LCJjYXBhY2l0eVRocmVzaG9sZEZvckV4aGF1c3Rpb25QY3QiOjcwLCJjYXRob2RlTWF0ZXJpYWwiOlt7ImNhc051bWJlciI6IjM0NjQxNy05Ny04IiwibmFtZSI6IkxpTmkwLjhNbjAuMUNvMC4xTzIiLCJ3ZWlnaHRQY3QiOjk2LjV9LHsiY2FzTnVtYmVyIjoiMjQ5MzctNzktOSIsIm5hbWUiOiJQVkRGIGJpbmRlciIsIndlaWdodFBjdCI6Mn0seyJjYXNOdW1iZXIiOiIxMzMzLTg2LTQiLCJuYW1lIjoiQ29uZHVjdGl2ZSBjYXJib24gYmxhY2siLCJ3ZWlnaHRQY3QiOjEuNX1dLCJjb21tZXJjaWFsV2FycmFudHlQZXJpb2RNb250aHMiOjk2LCJjb21wb25lbnRQYXJ0TnVtYmVycyI6WyJWQlgtQ0VMTC00NjgwLU5NQzgxMSIsIlZCWC1NT0RVTEUtMjRTIiwiVkJYLUJNUy1NQVNURVItVjQiLCJWQlgtUEFDSy1IVi03NSJdLCJjcml0aWNhbFJhd01hdGVyaWFscyI6W3siY2FzTnVtYmVyIjoiNzQ0MC00OC00IiwiY291bnRyeU9mT3JpZ2luIjoiQ0QiLCJuYW1lIjoiQ29iYWx0Iiwid2VpZ2h0R3JhbXMiOjUyMDB9LHsiY2FzTnVtYmVyIjoiNzQzOS05My0yIiwiY291bnRyeU9mT3JpZ2luIjoiQ0wiLCJuYW1lIjoiTGl0aGl1bSIsIndlaWdodEdyYW1zIjo4MTAwfSx7ImNhc051bWJlciI6Ijc0NDAtMDItMCIsImNvdW50cnlPZk9yaWdpbiI6IklEIiwibmFtZSI6Ik5pY2tlbCIsIndlaWdodEdyYW1zIjozMjAwMH0seyJjYXNOdW1iZXIiOiI3NzgyLTQyLTUiLCJjb3VudHJ5T2ZPcmlnaW4iOiJNWiIsIm5hbWUiOiJOYXR1cmFsIGdyYXBoaXRlIiwid2VpZ2h0R3JhbXMiOjc0MDAwfV0sImN5Y2xlTGlmZVRlc3RDUmF0ZSI6MSwiZGlzYXNzZW1ibHlJbnN0cnVjdGlvbnNVcmwiOiJodHRwczovL211c3RlcnplbGxlLmV4YW1wbGUvc2VydmljZS9ldjc1L2Rpc2Fzc2VtYmx5IiwiZHluYW1pY1BlcmZvcm1hbmNlIjp7ImNhcGFjaXR5RmFkZVBjdCI6MC45LCJleHBlY3RlZExpZmV0aW1lQ3ljbGVzIjoxNzg1LCJleHBlY3RlZExpZmV0aW1lWWVhcnMiOjkuNSwiaW50ZXJuYWxSZXNpc3RhbmNlSW5jcmVhc2VQY3QiOjEsImludGVybmFsUmVzaXN0YW5jZU1vaG0iOjQyLjQsInBvd2VyRmFkZVBjdCI6MC42LCJwb3dlclciOjE0ODAwMCwicmF0ZWRDYXBhY2l0eUFoIjoyMDksInJvdW5kVHJpcEVmZmljaWVuY3lQY3QiOjkzLjZ9LCJlbGVjdHJvbHl0ZU1hdGVyaWFsIjpbeyJjYXNOdW1iZXIiOiI5Ni00OS0xIiwibmFtZSI6IkV0aHlsZW5lIGNhcmJvbmF0ZSIsIndlaWdodFBjdCI6MzB9LHsiY2FzTnVtYmVyIjoiNjIzLTUzLTAiLCJuYW1lIjoiRXRoeWwgbWV0aHlsIGNhcmJvbmF0ZSIsIndlaWdodFBjdCI6NTV9LHsiY2FzTnVtYmVyIjoiMjEzMjQtNDAtMyIsIm5hbWUiOiJMaXRoaXVtIGhleGFmbHVvcm9waG9zcGhhdGUiLCJ3ZWlnaHRQY3QiOjEzfSx7ImNhc051bWJlciI6Ijg3Mi0zNi02IiwibmFtZSI6IlZpbnlsZW5lIGNhcmJvbmF0ZSBhZGRpdGl2ZSIsIndlaWdodFBjdCI6Mn1dLCJldURlY2xhcmF0aW9uT2ZDb25mb3JtaXR5IjoiRVUtRG9DIFZCWC0yMDI2LUVWLTAxNDIgZGF0ZWQgMjAyNi0wNS0xOCwgcGVyIFJlZ3VsYXRpb24gKEVVKSAyMDIzLzE1NDIgQXJ0LiAxOCIsImV4cGVjdGVkTGlmZXRpbWVDeWNsZXMiOjE4MDAsImV4cGVjdGVkTGlmZXRpbWVSZWZlcmVuY2VUZXN0IjoiVU5FQ0UgR1RSIDIyIC8gSUVDIDYyNjYwLTE6MjAxOCwgMjUgZGVnQyIsImhhemFyZFN5bWJvbCI6bnVsbCwiaGF6YXJkb3VzU3Vic3RhbmNlcyI6W3siY2FzTnVtYmVyIjoiNzc4Ni04MS00IiwiY29uY2VudHJhdGlvblBjdCI6Mi40LCJuYW1lIjoiTmlja2VsIHN1bGZhdGUifSx7ImNhc051bWJlciI6IjEwMTI0LTQzLTMiLCJjb25jZW50cmF0aW9uUGN0IjowLjksIm5hbWUiOiJDb2JhbHQgc3VsZmF0ZSJ9LHsiY2FzTnVtYmVyIjoiMjEzMjQtNDAtMyIsImNvbmNlbnRyYXRpb25QY3QiOjAuOSwibmFtZSI6IkxpdGhpdW0gaGV4YWZsdW9yb3Bob3NwaGF0ZSJ9XSwiaW5pdGlhbFJvdW5kVHJpcEVmZmljaWVuY3lQY3QiOjk0LCJpbnRlcm5hbENlbGxSZXNpc3RhbmNlTW9obSI6MS4xLCJpbnRlcm5hbFBhY2tSZXNpc3RhbmNlTW9obSI6NDIsIm1hbnVmYWN0dXJpbmdEYXRlIjoiMjAyNi0wNS0xMVQwMDowMDowMFoiLCJtYW51ZmFjdHVyaW5nUGxhY2UiOiJJbmdvbHN0YWR0LCBERSAocGxhbnQgSU5HLTEpIiwibWFya2luZ0luZm9ybWF0aW9uIjoiU2VwYXJhdGUtY29sbGVjdGlvbiBzeW1ib2wgcGVyIEFydC4gMTMoNCk7IGNhcGFjaXR5IDc1IGtXaDsgSFYgd2FybmluZyBsYWJlbCIsIm1heGltdW1Wb2x0YWdlViI6NDAzLjIsIm1pbmltYWxWb2x0YWdlViI6MjcwLCJub21pbmFsQ2FwYWNpdHlBaCI6MjExLCJub21pbmFsVm9sdGFnZVYiOjM1NSwibm90SW5Vc2VUZW1wZXJhdHVyZVJhbmdlIjp7Im1heEMiOjU1LCJtaW5DIjotMzB9LCJub3RJblVzZVRlbXBlcmF0dXJlUmVmZXJlbmNlVGVzdCI6IklFQyA2MjY2MC0xOjIwMTggc3RvcmFnZSBwcm9maWxlIiwib3JpZ2luYWxQb3dlckNhcGFiaWxpdHlXIjoxNTAwMDAsInBvd2VyTGltaXRNYXhXIjoyMjAwMDAsInBvd2VyTGltaXRNaW5XIjo1MDAsInByb2R1Y3RHcm91cCI6ImJhdHRlcnkiLCJwcm9kdWN0SWRlbnRpZmllciI6eyJndGluIjoiMDk1OTAwMDAwMDAwNDUiLCJzY2hlbWUiOiJnczEifSwicmF0ZWRDYXBhY2l0eUt3aCI6NzUsInJhdGVkRW5lcmd5V2giOjc1MDAwLCJyZWN5Y2xlZENvbnRlbnRSZXBvcnRpbmdZZWFyIjoyMDI2LCJyZW5ld2FibGVDb250ZW50UGN0IjoxNiwicm91bmRUcmlwRWZmaWNpZW5jeUF0SGFsZkN5Y2xlTGlmZVBjdCI6ODgsInNhZmV0eU1lYXN1cmVzIjoiSGlnaC12b2x0YWdlICg-NjAgViBEQykuIEhWLXF1YWxpZmllZCBwZXJzb25uZWwgb25seS4gU2VydmljZSBkaXNjb25uZWN0IHBsdWcgcmVtb3ZlZCBhbmQgbG9ja2VkIG91dC4gSW5zdWxhdGVkIFBQRSBjbGFzcyAwMC4iLCJzcGFyZVBhcnRzQ29udGFjdHMiOiJodi1zZXJ2aWNlQG11c3RlcnplbGxlLmV4YW1wbGU7ICs0OSA4NDEgNTU1MCA0MDAgKGNlcnRpZmllZCBIViB3b3Jrc2hvcHMgb25seSkiLCJzdGF0ZU9mSGVhbHRoIjp7InBhcmFtZXRlclNldCI6ImVsZWN0cmljVmVoaWNsZSIsInNvY2VQY3QiOjk5LjF9LCJ0ZXN0UmVwb3J0UmVzdWx0cyI6IklFQyA2MjY2MC0yOjIwMTggcGFzczsgSVNPIDY0NjktMToyMDE5IHBhc3M7IFVOIDM4LjMgcGFzczsgcmVwb3J0IFZCWC1UUi0yMDI2LTA1MDciLCJ1c2FibGVFeHRpbmd1aXNoaW5nQWdlbnQiOiJMYXJnZSB2b2x1bWVzIG9mIHdhdGVyIGZvciBjb29saW5nOyBkbyBub3QgdXNlIENPMiBvbiBjZWxsIGZpcmUiLCJ1c2FnZUhpc3RvcnkiOnsiY2hhcmdlRGlzY2hhcmdlQ3ljbGVzIjo4LCJuZWdhdGl2ZUV2ZW50cyI6W10sInN0YXRlT2ZDaGFyZ2UiOlt7InJlY29yZGVkQXQiOiIyMDI2LTA3LTE1VDA5OjAwOjAwWiIsInN0YXRlT2ZDaGFyZ2VQY3QiOjgyfSx7InJlY29yZGVkQXQiOiIyMDI2LTA3LTIyVDA5OjAwOjAwWiIsInN0YXRlT2ZDaGFyZ2VQY3QiOjY0fV19LCJ3YXN0ZUJhdHRlcnlJbmZvcm1hdGlvbiI6IkVWIGJhdHRlcnkgLSBoYW5kbGVkIGJ5IHRoZSB2ZWhpY2xlIG1hbnVmYWN0dXJlciB0YWtlLWJhY2sgc2NoZW1lLiBEbyBub3Qgb3BlbiBvciBkaXNjaGFyZ2UuIENvbnRhY3QgaHYtc2VydmljZUBtdXN0ZXJ6ZWxsZS5leGFtcGxlLiBQcm9kdWNlciByZWdpc3RyYXRpb24gREUtQkFUVC0wMDk4MS4ifSwicHJvZHVjdE5hbWUiOiJNdXN0ZXJ6ZWxsZSBFViBUcmFjdGlvbiBCYXR0ZXJ5IDc1IGtXaCIsInJlcGFpcmFiaWxpdHlTY29yZSI6NS41LCJzdGF0dXMiOiJhY3RpdmUifQ.AbPFxqcmdHpsgN-v4QzhRw4oLGho4tCu2hd2-rnXTtkB9s-SB1vZlYM60lXNAKfsTCrdg4VMKuS9tg5_9Fk7AQ",
+    "payload": {
+      "batchId": "VBX-EV-2026-0421",
+      "commodityCode": "85076000",
+      "id": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d50",
+      "lifeStatus": "original",
+      "manufacturer": {
+        "address": "Werkstrasse 5, 85055 Ingolstadt, DE",
+        "didWebUrl": "https://demo.odal-node.io/.well-known/did.json",
+        "name": "Musterzelle GmbH"
+      },
+      "materials": [
+        {
+          "countryOfOrigin": "DE",
+          "name": "Lithium Nickel Manganese Cobalt Oxide (NMC 811)",
+          "recycledPct": 13,
+          "weightKg": 210
+        },
+        {
+          "countryOfOrigin": "DE",
+          "name": "Graphite/silicon anode",
+          "recycledPct": 4,
+          "weightKg": 95
+        },
+        {
+          "countryOfOrigin": "DE",
+          "name": "Aluminium pack housing",
+          "recycledPct": 71,
+          "weightKg": 85
+        }
+      ],
+      "placedOnMarketDate": "2026-07-01",
+      "productGroup": "battery",
+      "productGroupData": {
+        "anodeMaterial": [
+          {
+            "casNumber": "7782-42-5",
+            "name": "Graphite",
+            "weightPct": 90
+          },
+          {
+            "casNumber": "10097-28-6",
+            "name": "Silicon oxide",
+            "weightPct": 6
+          },
+          {
+            "casNumber": "9003-55-8",
+            "name": "SBR/CMC binder",
+            "weightPct": 4
+          }
+        ],
+        "batteryChemistry": "NMC",
+        "batteryModelId": "VBX-EV75-NMC811-P4S96",
+        "batteryPassportNumber": "URN:ODL:BATT:09590000000045:VBX-EV-2026-0421",
+        "batteryStatus": "original",
+        "batteryType": "ev",
+        "batteryWeightKg": 468,
+        "capacityThresholdForExhaustionPct": 70,
+        "cathodeMaterial": [
+          {
+            "casNumber": "346417-97-8",
+            "name": "LiNi0.8Mn0.1Co0.1O2",
+            "weightPct": 96.5
+          },
+          {
+            "casNumber": "24937-79-9",
+            "name": "PVDF binder",
+            "weightPct": 2
+          },
+          {
+            "casNumber": "1333-86-4",
+            "name": "Conductive carbon black",
+            "weightPct": 1.5
+          }
+        ],
+        "commercialWarrantyPeriodMonths": 96,
+        "componentPartNumbers": [
+          "VBX-CELL-4680-NMC811",
+          "VBX-MODULE-24S",
+          "VBX-BMS-MASTER-V4",
+          "VBX-PACK-HV-75"
+        ],
+        "criticalRawMaterials": [
+          {
+            "casNumber": "7440-48-4",
+            "countryOfOrigin": "CD",
+            "name": "Cobalt",
+            "weightGrams": 5200
+          },
+          {
+            "casNumber": "7439-93-2",
+            "countryOfOrigin": "CL",
+            "name": "Lithium",
+            "weightGrams": 8100
+          },
+          {
+            "casNumber": "7440-02-0",
+            "countryOfOrigin": "ID",
+            "name": "Nickel",
+            "weightGrams": 32000
+          },
+          {
+            "casNumber": "7782-42-5",
+            "countryOfOrigin": "MZ",
+            "name": "Natural graphite",
+            "weightGrams": 74000
+          }
+        ],
+        "cycleLifeTestCRate": 1,
+        "disassemblyInstructionsUrl": "https://musterzelle.example/service/ev75/disassembly",
+        "dynamicPerformance": {
+          "capacityFadePct": 0.9,
+          "expectedLifetimeCycles": 1785,
+          "expectedLifetimeYears": 9.5,
+          "internalResistanceIncreasePct": 1,
+          "internalResistanceMohm": 42.4,
+          "powerFadePct": 0.6,
+          "powerW": 148000,
+          "ratedCapacityAh": 209,
+          "roundTripEfficiencyPct": 93.6
+        },
+        "electrolyteMaterial": [
+          {
+            "casNumber": "96-49-1",
+            "name": "Ethylene carbonate",
+            "weightPct": 30
+          },
+          {
+            "casNumber": "623-53-0",
+            "name": "Ethyl methyl carbonate",
+            "weightPct": 55
+          },
+          {
+            "casNumber": "21324-40-3",
+            "name": "Lithium hexafluorophosphate",
+            "weightPct": 13
+          },
+          {
+            "casNumber": "872-36-6",
+            "name": "Vinylene carbonate additive",
+            "weightPct": 2
+          }
+        ],
+        "euDeclarationOfConformity": "EU-DoC VBX-2026-EV-0142 dated 2026-05-18, per Regulation (EU) 2023/1542 Art. 18",
+        "expectedLifetimeCycles": 1800,
+        "expectedLifetimeReferenceTest": "UNECE GTR 22 / IEC 62660-1:2018, 25 degC",
+        "hazardSymbol": null,
+        "hazardousSubstances": [
+          {
+            "casNumber": "7786-81-4",
+            "concentrationPct": 2.4,
+            "name": "Nickel sulfate"
+          },
+          {
+            "casNumber": "10124-43-3",
+            "concentrationPct": 0.9,
+            "name": "Cobalt sulfate"
+          },
+          {
+            "casNumber": "21324-40-3",
+            "concentrationPct": 0.9,
+            "name": "Lithium hexafluorophosphate"
+          }
+        ],
+        "initialRoundTripEfficiencyPct": 94,
+        "internalCellResistanceMohm": 1.1,
+        "internalPackResistanceMohm": 42,
+        "manufacturingDate": "2026-05-11T00:00:00Z",
+        "manufacturingPlace": "Ingolstadt, DE (plant ING-1)",
+        "markingInformation": "Separate-collection symbol per Art. 13(4); capacity 75 kWh; HV warning label",
+        "maximumVoltageV": 403.2,
+        "minimalVoltageV": 270,
+        "nominalCapacityAh": 211,
+        "nominalVoltageV": 355,
+        "notInUseTemperatureRange": {
+          "maxC": 55,
+          "minC": -30
+        },
+        "notInUseTemperatureReferenceTest": "IEC 62660-1:2018 storage profile",
+        "originalPowerCapabilityW": 150000,
+        "powerLimitMaxW": 220000,
+        "powerLimitMinW": 500,
+        "productGroup": "battery",
+        "productIdentifier": {
+          "gtin": "09590000000045",
+          "scheme": "gs1"
+        },
+        "ratedCapacityKwh": 75,
+        "ratedEnergyWh": 75000,
+        "recycledContentReportingYear": 2026,
+        "renewableContentPct": 16,
+        "roundTripEfficiencyAtHalfCycleLifePct": 88,
+        "safetyMeasures": "High-voltage (>60 V DC). HV-qualified personnel only. Service disconnect plug removed and locked out. Insulated PPE class 00.",
+        "sparePartsContacts": "hv-service@musterzelle.example; +49 841 5550 400 (certified HV workshops only)",
+        "stateOfHealth": {
+          "parameterSet": "electricVehicle",
+          "socePct": 99.1
+        },
+        "testReportResults": "IEC 62660-2:2018 pass; ISO 6469-1:2019 pass; UN 38.3 pass; report VBX-TR-2026-0507",
+        "usableExtinguishingAgent": "Large volumes of water for cooling; do not use CO2 on cell fire",
+        "usageHistory": {
+          "chargeDischargeCycles": 8,
+          "negativeEvents": [],
+          "stateOfCharge": [
+            {
+              "recordedAt": "2026-07-15T09:00:00Z",
+              "stateOfChargePct": 82
+            },
+            {
+              "recordedAt": "2026-07-22T09:00:00Z",
+              "stateOfChargePct": 64
+            }
+          ]
+        },
+        "wasteBatteryInformation": "EV battery - handled by the vehicle manufacturer take-back scheme. Do not open or discharge. Contact hv-service@musterzelle.example. Producer registration DE-BATT-00981."
+      },
+      "productName": "Musterzelle EV Traction Battery 75 kWh",
+      "repairabilityScore": 5.5,
+      "status": "active"
+    }
+  },
+  "manifest": {
+    "contentHashes": {
+      "auditEntries": "f0f498d0053a10da6318776c4c46f834f8b83c26591e78acaab2c96825507c67",
+      "fullView": "b79417e18a9f44c0ca78918f34f4bbc52c5c1456b0a8000cc2e3365c85a63659",
+      "publicView": "db240fde3695ee36c1906a23567c9d45f96867b836ffc20d7768a29c61379269"
+    },
+    "coreVersion": "0.25.0",
+    "createdAt": "2026-12-28T09:10:00Z",
+    "formatVersion": "1",
+    "issuerDid": "did:web:demo.odal-node.io",
+    "nodeVersion": "0.18.0",
+    "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d50"
+  },
+  "manifestJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6ZGVtby5vZGFsLW5vZGUuaW8jdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6TkNQOVdSYnpQT0JPamhsUjRLU2dIaUwyQkkyRDhGRlBqUl9qZU4tX2lHcyJ9.eyJjb250ZW50SGFzaGVzIjp7ImF1ZGl0RW50cmllcyI6ImYwZjQ5OGQwMDUzYTEwZGE2MzE4Nzc2YzRjNDZmODM0ZjhiODNjMjY1OTFlNzhhY2FhYjJjOTY4MjU1MDdjNjciLCJmdWxsVmlldyI6ImI3OTQxN2UxOGE5ZjQ0YzBjYTc4OTE4ZjM0ZjRiYmM1MmM1YzE0NTZiMGE4MDAwY2MyZTMzNjVjODVhNjM2NTkiLCJwdWJsaWNWaWV3IjoiZGIyNDBmZGUzNjk1ZWUzNmMxOTA2YTIzNTY3YzlkNDVmOTY4NjdiODM2ZmZjMjBkNzc2OGEyOWM2MTM3OTI2OSJ9LCJjb3JlVmVyc2lvbiI6IjAuMjUuMCIsImNyZWF0ZWRBdCI6IjIwMjYtMTItMjhUMDk6MTA6MDBaIiwiZm9ybWF0VmVyc2lvbiI6IjEiLCJpc3N1ZXJEaWQiOiJkaWQ6d2ViOmRlbW8ub2RhbC1ub2RlLmlvIiwibm9kZVZlcnNpb24iOiIwLjE4LjAiLCJwYXNzcG9ydElkIjoiMDE5OWEzYzItN2IxMC03ZTRhLTljM2QtMmYxZThiNmE1ZDUwIn0.ncBJYTPROkTCg-hVdpAEPeFsTwqe80qjL9Nf6DYEPadIJOrfMZy0-BTuSpQ2As6Gp3JoYQxB-pC8U2T1i2zyAA",
+  "publicView": {
+    "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6ZGVtby5vZGFsLW5vZGUuaW8jdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6TkNQOVdSYnpQT0JPamhsUjRLU2dIaUwyQkkyRDhGRlBqUl9qZU4tX2lHcyJ9.eyJiYXRjaElkIjoiVkJYLUVWLTIwMjYtMDQyMSIsImNvbW1vZGl0eUNvZGUiOiI4NTA3NjAwMCIsImlkIjoiMDE5OWEzYzItN2IxMC03ZTRhLTljM2QtMmYxZThiNmE1ZDUwIiwibGlmZVN0YXR1cyI6Im9yaWdpbmFsIiwibWFudWZhY3R1cmVyIjp7ImFkZHJlc3MiOiJXZXJrc3RyYXNzZSA1LCA4NTA1NSBJbmdvbHN0YWR0LCBERSIsImRpZFdlYlVybCI6Imh0dHBzOi8vZGVtby5vZGFsLW5vZGUuaW8vLndlbGwta25vd24vZGlkLmpzb24iLCJuYW1lIjoiTXVzdGVyemVsbGUgR21iSCJ9LCJtYXRlcmlhbHMiOlt7ImNvdW50cnlPZk9yaWdpbiI6IkRFIiwibmFtZSI6IkxpdGhpdW0gTmlja2VsIE1hbmdhbmVzZSBDb2JhbHQgT3hpZGUgKE5NQyA4MTEpIiwicmVjeWNsZWRQY3QiOjEzLCJ3ZWlnaHRLZyI6MjEwfSx7ImNvdW50cnlPZk9yaWdpbiI6IkRFIiwibmFtZSI6IkdyYXBoaXRlL3NpbGljb24gYW5vZGUiLCJyZWN5Y2xlZFBjdCI6NCwid2VpZ2h0S2ciOjk1fSx7ImNvdW50cnlPZk9yaWdpbiI6IkRFIiwibmFtZSI6IkFsdW1pbml1bSBwYWNrIGhvdXNpbmciLCJyZWN5Y2xlZFBjdCI6NzEsIndlaWdodEtnIjo4NX1dLCJwbGFjZWRPbk1hcmtldERhdGUiOiIyMDI2LTA3LTAxIiwicHJvZHVjdEdyb3VwIjoiYmF0dGVyeSIsInByb2R1Y3RHcm91cERhdGEiOnsiYmF0dGVyeUNoZW1pc3RyeSI6Ik5NQyIsImJhdHRlcnlNb2RlbElkIjoiVkJYLUVWNzUtTk1DODExLVA0Uzk2IiwiYmF0dGVyeVBhc3Nwb3J0TnVtYmVyIjoiVVJOOk9ETDpCQVRUOjA5NTkwMDAwMDAwMDQ1OlZCWC1FVi0yMDI2LTA0MjEiLCJiYXR0ZXJ5VHlwZSI6ImV2IiwiYmF0dGVyeVdlaWdodEtnIjo0NjgsImNhcGFjaXR5VGhyZXNob2xkRm9yRXhoYXVzdGlvblBjdCI6NzAsImNvbW1lcmNpYWxXYXJyYW50eVBlcmlvZE1vbnRocyI6OTYsImNyaXRpY2FsUmF3TWF0ZXJpYWxzIjpbeyJjYXNOdW1iZXIiOiI3NDQwLTQ4LTQiLCJjb3VudHJ5T2ZPcmlnaW4iOiJDRCIsIm5hbWUiOiJDb2JhbHQiLCJ3ZWlnaHRHcmFtcyI6NTIwMH0seyJjYXNOdW1iZXIiOiI3NDM5LTkzLTIiLCJjb3VudHJ5T2ZPcmlnaW4iOiJDTCIsIm5hbWUiOiJMaXRoaXVtIiwid2VpZ2h0R3JhbXMiOjgxMDB9LHsiY2FzTnVtYmVyIjoiNzQ0MC0wMi0wIiwiY291bnRyeU9mT3JpZ2luIjoiSUQiLCJuYW1lIjoiTmlja2VsIiwid2VpZ2h0R3JhbXMiOjMyMDAwfSx7ImNhc051bWJlciI6Ijc3ODItNDItNSIsImNvdW50cnlPZk9yaWdpbiI6Ik1aIiwibmFtZSI6Ik5hdHVyYWwgZ3JhcGhpdGUiLCJ3ZWlnaHRHcmFtcyI6NzQwMDB9XSwiY3ljbGVMaWZlVGVzdENSYXRlIjoxLCJldURlY2xhcmF0aW9uT2ZDb25mb3JtaXR5IjoiRVUtRG9DIFZCWC0yMDI2LUVWLTAxNDIgZGF0ZWQgMjAyNi0wNS0xOCwgcGVyIFJlZ3VsYXRpb24gKEVVKSAyMDIzLzE1NDIgQXJ0LiAxOCIsImV4cGVjdGVkTGlmZXRpbWVDeWNsZXMiOjE4MDAsImV4cGVjdGVkTGlmZXRpbWVSZWZlcmVuY2VUZXN0IjoiVU5FQ0UgR1RSIDIyIC8gSUVDIDYyNjYwLTE6MjAxOCwgMjUgZGVnQyIsImhhemFyZFN5bWJvbCI6bnVsbCwiaGF6YXJkb3VzU3Vic3RhbmNlcyI6W3siY2FzTnVtYmVyIjoiNzc4Ni04MS00IiwiY29uY2VudHJhdGlvblBjdCI6Mi40LCJuYW1lIjoiTmlja2VsIHN1bGZhdGUifSx7ImNhc051bWJlciI6IjEwMTI0LTQzLTMiLCJjb25jZW50cmF0aW9uUGN0IjowLjksIm5hbWUiOiJDb2JhbHQgc3VsZmF0ZSJ9LHsiY2FzTnVtYmVyIjoiMjEzMjQtNDAtMyIsImNvbmNlbnRyYXRpb25QY3QiOjAuOSwibmFtZSI6IkxpdGhpdW0gaGV4YWZsdW9yb3Bob3NwaGF0ZSJ9XSwiaW5pdGlhbFJvdW5kVHJpcEVmZmljaWVuY3lQY3QiOjk0LCJpbnRlcm5hbENlbGxSZXNpc3RhbmNlTW9obSI6MS4xLCJpbnRlcm5hbFBhY2tSZXNpc3RhbmNlTW9obSI6NDIsIm1hbnVmYWN0dXJpbmdEYXRlIjoiMjAyNi0wNS0xMVQwMDowMDowMFoiLCJtYW51ZmFjdHVyaW5nUGxhY2UiOiJJbmdvbHN0YWR0LCBERSAocGxhbnQgSU5HLTEpIiwibWFya2luZ0luZm9ybWF0aW9uIjoiU2VwYXJhdGUtY29sbGVjdGlvbiBzeW1ib2wgcGVyIEFydC4gMTMoNCk7IGNhcGFjaXR5IDc1IGtXaDsgSFYgd2FybmluZyBsYWJlbCIsIm1heGltdW1Wb2x0YWdlViI6NDAzLjIsIm1pbmltYWxWb2x0YWdlViI6MjcwLCJub21pbmFsQ2FwYWNpdHlBaCI6MjExLCJub21pbmFsVm9sdGFnZVYiOjM1NSwibm90SW5Vc2VUZW1wZXJhdHVyZVJhbmdlIjp7Im1heEMiOjU1LCJtaW5DIjotMzB9LCJub3RJblVzZVRlbXBlcmF0dXJlUmVmZXJlbmNlVGVzdCI6IklFQyA2MjY2MC0xOjIwMTggc3RvcmFnZSBwcm9maWxlIiwib3JpZ2luYWxQb3dlckNhcGFiaWxpdHlXIjoxNTAwMDAsInBvd2VyTGltaXRNYXhXIjoyMjAwMDAsInBvd2VyTGltaXRNaW5XIjo1MDAsInByb2R1Y3RHcm91cCI6ImJhdHRlcnkiLCJwcm9kdWN0SWRlbnRpZmllciI6eyJndGluIjoiMDk1OTAwMDAwMDAwNDUiLCJzY2hlbWUiOiJnczEifSwicmF0ZWRDYXBhY2l0eUt3aCI6NzUsInJhdGVkRW5lcmd5V2giOjc1MDAwLCJyZWN5Y2xlZENvbnRlbnRSZXBvcnRpbmdZZWFyIjoyMDI2LCJyZW5ld2FibGVDb250ZW50UGN0IjoxNiwicm91bmRUcmlwRWZmaWNpZW5jeUF0SGFsZkN5Y2xlTGlmZVBjdCI6ODgsInVzYWJsZUV4dGluZ3Vpc2hpbmdBZ2VudCI6IkxhcmdlIHZvbHVtZXMgb2Ygd2F0ZXIgZm9yIGNvb2xpbmc7IGRvIG5vdCB1c2UgQ08yIG9uIGNlbGwgZmlyZSIsIndhc3RlQmF0dGVyeUluZm9ybWF0aW9uIjoiRVYgYmF0dGVyeSAtIGhhbmRsZWQgYnkgdGhlIHZlaGljbGUgbWFudWZhY3R1cmVyIHRha2UtYmFjayBzY2hlbWUuIERvIG5vdCBvcGVuIG9yIGRpc2NoYXJnZS4gQ29udGFjdCBodi1zZXJ2aWNlQG11c3RlcnplbGxlLmV4YW1wbGUuIFByb2R1Y2VyIHJlZ2lzdHJhdGlvbiBERS1CQVRULTAwOTgxLiJ9LCJwcm9kdWN0TmFtZSI6Ik11c3RlcnplbGxlIEVWIFRyYWN0aW9uIEJhdHRlcnkgNzUga1doIiwicmVwYWlyYWJpbGl0eVNjb3JlIjo1LjUsInN0YXR1cyI6ImFjdGl2ZSJ9.5mzAaNuRf9djuyI9f9hZ5VJUHS8QCRTCf69LQZGyP_etWvdRiiiGQ7j9XCHok3hw5c_JH48Z-x6-VZtqHA6RBQ",
+    "payload": {
+      "batchId": "VBX-EV-2026-0421",
+      "commodityCode": "85076000",
+      "id": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d50",
+      "lifeStatus": "original",
+      "manufacturer": {
+        "address": "Werkstrasse 5, 85055 Ingolstadt, DE",
+        "didWebUrl": "https://demo.odal-node.io/.well-known/did.json",
+        "name": "Musterzelle GmbH"
+      },
+      "materials": [
+        {
+          "countryOfOrigin": "DE",
+          "name": "Lithium Nickel Manganese Cobalt Oxide (NMC 811)",
+          "recycledPct": 13,
+          "weightKg": 210
+        },
+        {
+          "countryOfOrigin": "DE",
+          "name": "Graphite/silicon anode",
+          "recycledPct": 4,
+          "weightKg": 95
+        },
+        {
+          "countryOfOrigin": "DE",
+          "name": "Aluminium pack housing",
+          "recycledPct": 71,
+          "weightKg": 85
+        }
+      ],
+      "placedOnMarketDate": "2026-07-01",
+      "productGroup": "battery",
+      "productGroupData": {
+        "batteryChemistry": "NMC",
+        "batteryModelId": "VBX-EV75-NMC811-P4S96",
+        "batteryPassportNumber": "URN:ODL:BATT:09590000000045:VBX-EV-2026-0421",
+        "batteryType": "ev",
+        "batteryWeightKg": 468,
+        "capacityThresholdForExhaustionPct": 70,
+        "commercialWarrantyPeriodMonths": 96,
+        "criticalRawMaterials": [
+          {
+            "casNumber": "7440-48-4",
+            "countryOfOrigin": "CD",
+            "name": "Cobalt",
+            "weightGrams": 5200
+          },
+          {
+            "casNumber": "7439-93-2",
+            "countryOfOrigin": "CL",
+            "name": "Lithium",
+            "weightGrams": 8100
+          },
+          {
+            "casNumber": "7440-02-0",
+            "countryOfOrigin": "ID",
+            "name": "Nickel",
+            "weightGrams": 32000
+          },
+          {
+            "casNumber": "7782-42-5",
+            "countryOfOrigin": "MZ",
+            "name": "Natural graphite",
+            "weightGrams": 74000
+          }
+        ],
+        "cycleLifeTestCRate": 1,
+        "euDeclarationOfConformity": "EU-DoC VBX-2026-EV-0142 dated 2026-05-18, per Regulation (EU) 2023/1542 Art. 18",
+        "expectedLifetimeCycles": 1800,
+        "expectedLifetimeReferenceTest": "UNECE GTR 22 / IEC 62660-1:2018, 25 degC",
+        "hazardSymbol": null,
+        "hazardousSubstances": [
+          {
+            "casNumber": "7786-81-4",
+            "concentrationPct": 2.4,
+            "name": "Nickel sulfate"
+          },
+          {
+            "casNumber": "10124-43-3",
+            "concentrationPct": 0.9,
+            "name": "Cobalt sulfate"
+          },
+          {
+            "casNumber": "21324-40-3",
+            "concentrationPct": 0.9,
+            "name": "Lithium hexafluorophosphate"
+          }
+        ],
+        "initialRoundTripEfficiencyPct": 94,
+        "internalCellResistanceMohm": 1.1,
+        "internalPackResistanceMohm": 42,
+        "manufacturingDate": "2026-05-11T00:00:00Z",
+        "manufacturingPlace": "Ingolstadt, DE (plant ING-1)",
+        "markingInformation": "Separate-collection symbol per Art. 13(4); capacity 75 kWh; HV warning label",
+        "maximumVoltageV": 403.2,
+        "minimalVoltageV": 270,
+        "nominalCapacityAh": 211,
+        "nominalVoltageV": 355,
+        "notInUseTemperatureRange": {
+          "maxC": 55,
+          "minC": -30
+        },
+        "notInUseTemperatureReferenceTest": "IEC 62660-1:2018 storage profile",
+        "originalPowerCapabilityW": 150000,
+        "powerLimitMaxW": 220000,
+        "powerLimitMinW": 500,
+        "productGroup": "battery",
+        "productIdentifier": {
+          "gtin": "09590000000045",
+          "scheme": "gs1"
+        },
+        "ratedCapacityKwh": 75,
+        "ratedEnergyWh": 75000,
+        "recycledContentReportingYear": 2026,
+        "renewableContentPct": 16,
+        "roundTripEfficiencyAtHalfCycleLifePct": 88,
+        "usableExtinguishingAgent": "Large volumes of water for cooling; do not use CO2 on cell fire",
+        "wasteBatteryInformation": "EV battery - handled by the vehicle manufacturer take-back scheme. Do not open or discharge. Contact hv-service@musterzelle.example. Producer registration DE-BATT-00981."
+      },
+      "productName": "Musterzelle EV Traction Battery 75 kWh",
+      "repairabilityScore": 5.5,
+      "status": "active"
+    }
+  }
+}

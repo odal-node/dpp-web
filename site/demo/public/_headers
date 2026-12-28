@@ -1,0 +1,12 @@
+# demo.odal-node.io — Cloudflare Pages headers.
+#
+# The demo company's public keys, readable by a web page on any site. That is
+# what lets odal-node.io/verify ask for them. A node's reverse proxy sends the
+# same header for the same reason.
+/.well-known/did.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
