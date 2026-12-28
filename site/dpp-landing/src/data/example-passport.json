@@ -1,9 +1,9 @@
 {
-  "_comment": "Example data for /example-passport: a fictional EV battery from the engine demo set, copied from odal-node/dpp-engine ops/demo/passports/04-battery-ev-nmc.json on main after #358 (04f1a52) with one change: the engine demo's company name is also a real company's, so the company, its product name and its domain are renamed here to Musterzelle GmbH, musterzelle.example (invented; \"Muster\" is the German word for a sample). Everything else is unchanged. This is the body a company submits before signing, not a signed passport; the page says so. Refresh it from the engine and re-apply the rename, rather than editing it here.",
+  "_comment": "Example data for /example-passport: a fictional EV battery from the engine demo set, copied from odal-node/dpp-engine ops/demo/passports/04-battery-ev-nmc.json at v0.18.0 (2240d86) with one change: the engine demo's company name is also a real company's, so the company, its product name and its domain are renamed here to Musterzelle GmbH, musterzelle.example (invented; \"Muster\" is the German word for a sample). Everything else is unchanged. This is the body a company submits before signing, not a signed passport; the page says so. Refresh it from the engine and re-apply the rename, rather than editing it here.",
   "source": {
     "repository": "odal-node/dpp-engine",
     "path": "ops/demo/passports/04-battery-ev-nmc.json",
-    "commit": "5e43ab60a716ccabcb57cb7e55c8a3922d45fcaa"
+    "commit": "2240d86d8ddcf0767e333ae49fe9ab82a2546cc7"
   },
   "passport": {
     "productName": "Musterzelle EV Traction Battery 75 kWh",
@@ -13,6 +13,7 @@
       "address": "Werkstrasse 5, 85055 Ingolstadt, DE",
       "didWebUrl": "https://musterzelle.example/.well-known/did.json"
     },
+    "lifeStatus": "original",
     "placedOnMarketDate": "2026-07-01",
     "commodityCode": "85076000",
     "materials": [
@@ -41,7 +42,6 @@
       "productIdentifier": { "scheme": "gs1", "gtin": "09590000000045" },
       "batteryType": "ev",
       "batteryChemistry": "NMC",
-      "co2ePerUnitKg": 61.2,
       "batteryPassportNumber": "URN:ODL:BATT:09590000000045:VBX-EV-2026-0421",
       "batteryModelId": "VBX-EV75-NMC811-P4S96",
       "manufacturingPlace": "Ingolstadt, DE (plant ING-1)",
@@ -57,10 +57,6 @@
       "powerLimitMinW": 500,
       "powerLimitMaxW": 220000,
       "renewableContentPct": 16,
-      "recycledContentCobaltPct": 12,
-      "recycledContentLithiumPct": 9,
-      "recycledContentNickelPct": 11,
-      "recycledContentLeadPct": 0,
       "recycledContentReportingYear": 2026,
       "capacityThresholdForExhaustionPct": 70,
       "expectedLifetimeCycles": 1800,

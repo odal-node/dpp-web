@@ -10,21 +10,23 @@ When a product line is sold, or a product is remanufactured or repurposed, respo
 ## The four steps
 
 ```bash
-odal passport transfer initiate <id> …   # the outgoing operator signs the handover
+odal passport transfer initiate <id> …   # the node signs the handover
 odal passport transfer accept   <id>     # the node signs the acceptance and completes it
 odal passport transfer reject   <id>     # refused: ends the handover
 odal passport transfer cancel   <id>     # withdrawn: ends the handover
 ```
 
-- **Initiate** records both parties (each one's DID, legal name, supply-chain role and country), the reason and an optional note, and signs the handover with the outgoing operator's key. Only a published passport can be handed over, and the outgoing DID must match the current head of the chain.
-- **Accept** completes it. The acceptance is signed by the hosting node's key, not by the incoming operator's.
+- **Initiate** records both parties (each one's DID, legal name, supply-chain role and country), the reason and an optional note, and signs the handover. Only a published passport can be handed over, and the outgoing DID must match the current head of the chain.
+- **Accept** completes it. The node signs the acceptance too. Both signatures are made with the node's own key: a node holds no other party's key.
 - **Reject** or **cancel** ends a pending handover and frees the chain for another.
 
 The roles and reasons are the core library's, and `--help` lists them. For a waste battery, the roles include a producer responsibility organisation and a waste management operator, which take over the passport obligations under Art. 77(7) of the Battery Regulation, and the reason `wasteHandover` records that handover. A battery is declared recycled only after one.
 
 ## What a verifier can check
 
-The transfer chain travels in the passport's [evidence dossier](/guides/verification). A verifier checks the outgoing operator's signature against that operator's DID, and the acceptance against the hosting node's DID. That proves the handover was recorded as stated; it does not claim a two-party signature, because the incoming operator does not sign.
+The transfer chain travels in the passport's [evidence dossier](/guides/verification). A verifier checks both signatures against the DID of the node that issued the dossier. That proves what the operator recorded; it does not prove that the other party agreed.
+
+A DID that names a local host, such as `localhost` or a `.local` or `.internal` name, is refused for a counterparty.
 
 <Aside type="note" title="Who holds the obligations">
 ESPR has no single article setting out transfer mechanics. The record here is an engineering choice; who holds the obligations for a product is ultimately what the EU registry records. See [ESPR Overview](/regulatory/espr).

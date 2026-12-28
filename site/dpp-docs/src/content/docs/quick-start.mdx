@@ -164,6 +164,7 @@ odal verify <dossier-id>
   [PASS] audit_chain
   [N/A ] transfer_chain — no transfer chain on this passport
   ...
+  [PASS] issuer_key
 VERIFIED — every check passed.
 ```
 
@@ -177,14 +178,18 @@ CI:
 
 | Console section | What it does | Command |
 |---|---|---|
-| **Infrastructure** | Start, stop, check status, update the node | `odal up` · `odal down` · `odal status` · `odal update` |
-| **Passports** | Import, validate, publish, export | `odal passport import` · `validate` · `publish` · `export` |
-| **Operator** | View and edit your operator identity | `odal operator show` · `set` |
+| **Passports** | Create, import, publish, correct, hand over, end | `odal passport` · `odal personal-data` |
+| **Dossiers** | Check an evidence dossier or a snapshot | `odal verify` · `odal snapshot verify` |
+| **Unsold goods** | Record discards and their documents | `odal unsold-goods` |
+| **Rules** | Obligations, product groups, schemas, templates | `odal obligations` · `product-group` · `schema` · `template` |
+| **Operator** | View and edit your identity, and who is responsible | `odal operator` |
 | **Registry identity** | Facilities and operator identifiers stamped on new passports | `odal facility` · `odal operator-id` |
-| **Dossiers** | Check an evidence dossier against the node | `odal verify` |
-| **API keys** | Create, list and revoke keys for CI or integrations | `odal key create` · `list` · `revoke` |
-| **Environment** | Switch or create profiles for more than one node (dev and prod) | `odal profile use` · `create` · `list` |
-| **Schema** | Check for product-group schema updates | `odal schema check` · `list` · `show` |
+| **Access credentials** | Credentials for repairers and recyclers | `odal credential` |
+| **Webhooks** | Tell another system about changes | `odal webhook` |
+| **API keys** | Create, list and revoke keys; rotate the signing key | `odal key` |
+| **Node** | EU registry, seals, ruleset, plugins | `odal registry` · `seal` · `ruleset` · `plugin` |
+| **Infrastructure** | Start, stop, check status, update the node | `odal up` · `down` · `status` · `update` |
+| **Environment** | Switch or create profiles for more than one node | `odal profile` |
 | **Setup / Reconfigure** | Reconnect, re-onboard or mint a first key | `odal --reconfigure` · `odal bootstrap` |
 
 ## Next steps

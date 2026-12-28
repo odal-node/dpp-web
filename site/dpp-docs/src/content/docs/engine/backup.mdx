@@ -20,7 +20,9 @@ Every passport is signed with the key in the key store. **Lose the key store or 
 | The local sealer's key and certificate | `SEAL_LOCAL_KEY_PATH` (also on `node-data` in the container) | Copy with the key store, so earlier seals keep verifying |
 | Your `.env` | The deployment directory (`chmod 600`) | In your secrets manager, not beside the backups |
 
-Not needed: Redis is a response cache and NATS a replayable event bus. Plugins can be installed again from their signed files. The back-up and snapshot buckets are already copies held off the node.
+If you installed plugins, copy the `node-plugins` volume too, or keep their signed files: a node restored without them still starts, and runs those product groups with no compliance check.
+
+Not needed: Redis is a response cache and NATS a replayable event bus. The back-up and snapshot buckets are already copies held off the node.
 
 Send backups **off the machine**, to object storage in a region you choose, with versioning and a retention window, for example thirty days.
 

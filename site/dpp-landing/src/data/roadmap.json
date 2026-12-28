@@ -1,6 +1,6 @@
 {
-  "_comment": "The public roadmap, the single editable source for /roadmap. Locked with the founder on 2026-09-25 and checked against dpp-engine main (v0.14.0) and dpp-core main that day. Rules: features and outcomes only, written for a general reader. No issue links, commands, routes, crate names, version numbers or decision-record numbers; technical detail belongs on the docs site. No dates on anything that is not built. 'variants' lists the main forms a capability takes, in plain words. Update 'updated' whenever an item moves. 2026-09-30: eighteen items added with the founder, from a scan of the code, the planning documents and the standards landscape. 'Passports in the reader's language' and 'Product images' were folded into 'The finished public passport page'. The two 'Planned' items that wait on the per-node web address now say so in their own lines, because the register holds more than those two.",
-  "updated": "2026-12-15",
+  "_comment": "The public roadmap, the single editable source for /roadmap. Locked with the founder on 2026-09-25 and checked against dpp-engine main (v0.14.0) and dpp-core main that day. Rules: features and outcomes only, written for a general reader. No issue links, commands, routes, crate names, version numbers or decision-record numbers; technical detail belongs on the docs site. No dates on anything that is not built. 'variants' lists the main forms a capability takes, in plain words. Update 'updated' whenever an item moves. 2026-12-28: checked against dpp-engine v0.18.0 and dpp-core v0.25.0. 2026-09-30: eighteen items added with the founder, from a scan of the code, the planning documents and the standards landscape. 'Passports in the reader's language' and 'Product images' were folded into 'The finished public passport page'. The two 'Planned' items that wait on the per-node web address now say so in their own lines, because the register holds more than those two.",
+  "updated": "2026-12-28",
   "registers": [
     {
       "status": "available",
@@ -103,7 +103,11 @@
             },
             {
               "title": "A handover between companies",
-              "line": "Responsibility moves from one company to another on the record: the outgoing company signs the handover and the node signs its acceptance. Either side can decline or withdraw before it completes."
+              "line": "Responsibility moves from one company to another on the record, signed with the key of the company running the node. A handover can be declined or withdrawn before it completes."
+            },
+            {
+              "title": "Personal data that can be erased",
+              "line": "Data about a person that may one day have to be erased is held outside the signed passport, so erasing it does not break the passport."
             },
             {
               "title": "A second life, on the record",
@@ -157,7 +161,11 @@
             },
             {
               "title": "Your systems stay informed",
-              "line": "Passport events are sent to your own systems, signed so a receiver can tell a real delivery from a replayed one."
+              "line": "Passport events are sent to your own systems, signed so a receiver can tell a real delivery from a replayed one. Turn it on, and the node also announces the legal dates in its calendar ahead of time."
+            },
+            {
+              "title": "Monitoring from your own tools",
+              "line": "The node's health, workload and warnings, for the monitoring and alerting tools your company already runs, in the Prometheus format and through the node's own interface."
             },
             {
               "title": "Scan counts you own",
@@ -385,10 +393,6 @@
             {
               "title": "Update notices for self-hosted nodes",
               "line": "A signed channel that tells a self-hosted node when a new release is available."
-            },
-            {
-              "title": "Monitoring from your own tools",
-              "line": "A node's health, workload and warnings, in the monitoring and alerting tools your company already runs."
             },
             {
               "title": "A back-up copy held by an independent provider",

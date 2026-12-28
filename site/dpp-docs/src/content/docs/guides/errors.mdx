@@ -24,21 +24,40 @@ The `type` identifies the problem and stays stable; `title` and `detail` are for
 
 | `type` (after `https://problems.odal-node.io/`) | Status | What it means | What to do |
 |---|---|---|---|
-| `bad-request` | 400 | The request is malformed | Check the body and parameters against the [API reference](/api) |
+| `bad-request` | 400 | The request is malformed, or its JSON is nested deeper than 64 levels | Check the body and parameters against the [API reference](/api) |
 | `unauthorized` | 401 | No valid credential was presented | Send `Authorization: Bearer <api-key>`; a key may have been revoked or expired |
 | `forbidden` | 403 | The credential is valid but its scope does not allow this | Use a key with the needed scope (read, write or admin) |
 | `not-found` | 404 | No such passport or resource | Check the ID |
+| `method-not-allowed` | 405 | The path does not serve this HTTP method | Check the method against the [API reference](/api) |
 | `not-acceptable` | 406 | The resolver cannot serve any format the `Accept` header allows | Ask for HTML, JSON or `application/aas+json` |
 | `conflict` | 409 | The request conflicts with the current state, for example editing a published passport | Read the current state; published passports change through the [lifecycle](/guides/lifecycle), not by editing |
 | `idempotent-request-in-flight` | 409 | A request with the same `Idempotency-Key` is still being processed | Wait and retry with the same key |
 | `gone` | 410 | The passport has been suspended by its operator | Nothing to fix on your side |
+| `payload-too-large` | 413 | The body or file is larger than the route accepts | Send less; the [API reference](/api) gives each route's limit |
+| `unsupported-media-type` | 415 | The body is in a format the route does not read | Set the `Content-Type` the route asks for |
 | `unprocessable-entity` | 422 | The data failed validation | Fix the fields named in `detail` |
+| `too-many-requests` | 429 | A rate limit, or too many imports at once | Wait for as long as `Retry-After` says, then retry |
+| `internal-server-error` | 500 | The node failed | Check the node's log, and report it if it happens again |
+| `not-implemented` | 501 | This node does not have the feature switched on | Check the node's [configuration](/engine/configuration) |
 | `bad-gateway` | 502 | A service the node depends on answered badly | Retry later; check `odal status` |
 | `service-unavailable` | 503 | A service the node depends on is not available | Retry later; check `odal status` |
+
+A request sent with an `Idempotency-Key` can also be refused over the key itself:
+
+| `type` (after `https://problems.odal-node.io/`) | Status | What it means | What to do |
+|---|---|---|---|
+| `malformed-idempotency-key` | 400 | The key is empty, too long or not printable ASCII | Send a plain value such as a UUID |
+| `idempotency-key-not-accepted-here` | 400 | This route does not take a key | Send the request without it |
+| `idempotency-key-without-a-caller` | 400 | A key needs an authenticated request | Send your API key with it |
+| `request-too-large-to-make-idempotent` | 413 | The body is too large to fingerprint | Send it without the key, or send less |
+| `idempotency-key-reuse` | 422 | The key was first used for a different request | Use a new key |
+| `idempotency-store-unavailable` | 503 | The node cannot record keys right now | Retry later |
 
 ## Retrying safely
 
 Many write routes accept an `Idempotency-Key` header (and `odal --idempotency-key <key>` sends one). Retrying a request with the same key cannot create a duplicate: the node returns the first result, or `idempotent-request-in-flight` while the first is still running.
+
+A key belongs to the request it was first sent with. The same key with a changed body, or on another passport, is a `422`, so give each request a key of its own.
 
 ## Read next
 

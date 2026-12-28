@@ -1,13 +1,18 @@
 // verify.test.ts — the browser verifier against the engine's own verdicts.
 //
 // public/verify/examples/ holds dossiers built with dpp-engine's own types and
-// Ed25519 signing; verify-expected.json holds what dpp-vault's
-// `verify_dossier_json` said about each one. Both are byte-identical to
-// ops/demo/dossiers on dpp-engine main as of #358 (2026-09-30). This
-// test fails if the TypeScript verifier disagrees with the Rust one on the
-// outcome or on any single check. A second implementation that is not held to
-// the first is two verifiers that will disagree one day without anyone
-// noticing; this is what notices.
+// signing; verify-expected.json holds what dpp-vault's `verify_dossier_json`
+// said about each one, given src/lib/verify/example-issuer-did.json as the
+// issuer's published DID document. All are byte-identical to ops/demo/dossiers on dpp-engine
+// v0.18.0. This test fails if the TypeScript verifier disagrees with the Rust
+// one on the outcome or on any single check. A second implementation that is
+// not held to the first is two verifiers that will disagree one day without
+// anyone noticing; this is what notices.
+//
+// verify-fixtures/ holds the cases that set has none of: ECDSA keys, two
+// handovers, a replaced passport, a rotated key, signatures a node refuses.
+// The same node code made and judged them, with no issuer document, as the page
+// runs; verify-fixtures/generate.rs says how to make them again.
 //
 // Run: pnpm --filter dpp-landing run test:verify
 import { test } from "node:test";
@@ -15,16 +20,19 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { verifyDossierText } from "../src/lib/verify/verify.ts";
-import { b64urlDecode, jcs } from "../src/lib/verify/canonical.ts";
+import { verdict, verifyForPage } from "../src/lib/verify/verdict.ts";
+import { b64urlDecode, jcs, type Json } from "../src/lib/verify/canonical.ts";
 
 type Expected =
-  | { exit: 0 | 1; checks: { name: string; status: "pass" | "fail" | "absent" }[] }
+  | { exit: 0 | 1 | 3; checks: { name: string; status: "pass" | "fail" | "absent" | "unconfirmed" }[] }
   | { exit: 2; error: string };
 
 const dir = fileURLToPath(new URL("../public/verify/examples/", import.meta.url));
-const expected: Record<string, Expected> = JSON.parse(
-  readFileSync(fileURLToPath(new URL("./verify-expected.json", import.meta.url)), "utf8"),
-);
+const read = (path: string) => JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8"));
+const expected: Record<string, Expected> = read("./verify-expected.json");
+const issuerDocument = read("../src/lib/verify/example-issuer-did.json");
+const fixtureDir = fileURLToPath(new URL("./verify-fixtures/", import.meta.url));
+const fixtures: Record<string, Expected> = read("./verify-fixtures/expected.json");
 
 // 🚨 A loop over an empty directory passes. The corpus must be there.
 const files = readdirSync(dir).sort();
@@ -33,24 +41,89 @@ test("the golden corpus is present and fully described", () => {
   assert.deepEqual(files, Object.keys(expected).sort());
 });
 
-for (const file of files) {
-  test(`agrees with the engine on ${file}`, async () => {
-    const want = expected[file];
-    const got = await verifyDossierText(readFileSync(`${dir}${file}`, "utf8"));
-    if (want.exit === 2) {
-      assert.equal(got.kind, "malformed", `the engine refused ${file} as malformed: ${want.error}`);
-      return;
-    }
-    assert.equal(got.kind, "report", `the engine produced a report for ${file}`);
-    if (got.kind !== "report") return;
-    assert.equal(got.exit, want.exit, "overall verdict");
-    assert.deepEqual(
-      got.checks.map((c) => `${c.name}:${c.status}`),
-      want.checks.map((c) => `${c.name}:${c.status}`),
-      "every named check, in order",
-    );
-  });
+async function agrees(path: string, want: Expected, issuer?: Json) {
+  const got = await verifyDossierText(readFileSync(path, "utf8"), issuer);
+  if (want.exit === 2) {
+    assert.equal(got.kind, "malformed", `the engine refused this as malformed: ${want.error}`);
+    return;
+  }
+  assert.equal(got.kind, "report", "the engine produced a report");
+  if (got.kind !== "report") return;
+  assert.equal(got.exit, want.exit, "overall verdict");
+  assert.deepEqual(
+    got.checks.map((c) => `${c.name}:${c.status}`),
+    want.checks.map((c) => `${c.name}:${c.status}`),
+    "every named check, in order",
+  );
 }
+
+for (const file of files) {
+  test(`agrees with the engine on ${file}`, () => agrees(`${dir}${file}`, expected[file], issuerDocument));
+}
+
+test("every fixture is described, and every description has its file", () => {
+  const present = readdirSync(fixtureDir).filter((f) => f.endsWith(".json") && f !== "expected.json");
+  assert.ok(present.length >= 17, `expected at least 17 fixtures, found ${present.length}`);
+  assert.deepEqual(present.sort(), Object.keys(fixtures).sort());
+});
+
+for (const [file, want] of Object.entries(fixtures)) {
+  test(`agrees with the engine on ${file}`, () => agrees(`${fixtureDir}${file}`, want));
+}
+
+// Without the issuer's document nothing can come out as confirmed: a genuine
+// file is intact with the signer unconfirmed.
+test("without the issuer's document a genuine file is intact and unconfirmed, not tampered", async () => {
+  const got = await verifyDossierText(readFileSync(`${dir}04-valid-full-lifecycle.json`, "utf8"));
+  assert.equal(got.kind, "report");
+  if (got.kind !== "report") return;
+  assert.equal(got.exit, 3);
+  assert.deepEqual(got.checks.filter((c) => c.status === "fail"), []);
+  assert.equal(got.checks.find((c) => c.name === "issuer_key")?.status, "unconfirmed");
+});
+
+// What the page says, and its colour. Green is for a confirmed signer and
+// nothing else, and a file that was only signed by somebody else is not called
+// tampered.
+async function says(path: string) {
+  const got = await verifyForPage(readFileSync(path, "utf8"));
+  assert.equal(got.kind, "report");
+  if (got.kind !== "report") throw new Error("no report");
+  return verdict(got);
+}
+
+test("the example company's genuine file is green and names it", async () => {
+  const said = await says(`${dir}04-valid-full-lifecycle.json`);
+  assert.equal(said.tone, "ok");
+  assert.equal(said.heading, "Signed by node.acme.example.");
+});
+
+test("a file signed by somebody else in that company's name is red, not tampered", async () => {
+  for (const path of [`${dir}12-signed-by-somebody-else.json`, `${fixtureDir}es256.json`]) {
+    const said = await says(path);
+    assert.equal(said.tone, "bad");
+    assert.equal(said.heading, "Not signed by node.acme.example.");
+  }
+});
+
+test("a changed file is red and called tampered", async () => {
+  const said = await says(`${dir}05-tampered-signature.json`);
+  assert.equal(said.tone, "bad");
+  assert.match(said.heading, /^Tampered\./);
+});
+
+test("with no key list to compare with, a genuine file is neutral, never green", async () => {
+  const got = await verifyDossierText(readFileSync(`${dir}04-valid-full-lifecycle.json`, "utf8"));
+  assert.equal(got.kind, "report");
+  if (got.kind === "report") assert.equal(verdict(got).tone, "neutral");
+});
+
+test("the example company's keys are compared with its own files only", async () => {
+  const raw = readFileSync(`${dir}04-valid-full-lifecycle.json`, "utf8");
+  const got = await verifyForPage(raw.replaceAll("did:web:node.acme.example", "did:web:node.other.example"));
+  assert.equal(got.kind, "report");
+  if (got.kind === "report") assert.equal(got.checks.find((c) => c.name === "issuer_key")?.status, "unconfirmed");
+});
 
 // The page's own claim: a single changed character in a signed member is
 // caught, and caught precisely. The edit goes into the full view, so exactly

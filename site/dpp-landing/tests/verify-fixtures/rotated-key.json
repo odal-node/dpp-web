@@ -1,0 +1,103 @@
+{
+  "auditEntries": [
+    {
+      "action": "created",
+      "actor": "api-key",
+      "entryHash": "5b6978d039556dd54f36d635268d2f7ebd5c8e9802fd7bd2587f0b5cf8d66927",
+      "id": "0199a3c2-7b10-7e4a-8d2e-000000000000",
+      "metadata": null,
+      "newStatus": "draft",
+      "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+      "prevHash": "",
+      "previousStatus": null,
+      "timestamp": "2026-09-01T09:00:00Z"
+    },
+    {
+      "action": "published",
+      "actor": "api-key",
+      "entryHash": "888ec44f4b1c611183a8ef397d1981da4fa34533bfcc4807802793a67ec79731",
+      "id": "0199a3c2-7b10-7e4a-8d2e-000000000001",
+      "metadata": null,
+      "newStatus": "active",
+      "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+      "prevHash": "5b6978d039556dd54f36d635268d2f7ebd5c8e9802fd7bd2587f0b5cf8d66927",
+      "previousStatus": null,
+      "timestamp": "2026-09-01T09:05:00.250Z"
+    }
+  ],
+  "didDocuments": {
+    "did:web:node.acme.example": {
+      "@context": [
+        "https://www.w3.org/ns/did/v1",
+        "https://www.w3.org/ns/cid/v1"
+      ],
+      "assertionMethod": [
+        "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:SsACvy1J7X7STEbEm2hjbtGRlUoDGD5NKCfyHFe-0R4",
+        "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:ZUijM-W-ofAbe7jIcwqK8qVbJJ8kqPN37EXsHN8zHms"
+      ],
+      "authentication": [
+        "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:SsACvy1J7X7STEbEm2hjbtGRlUoDGD5NKCfyHFe-0R4",
+        "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:ZUijM-W-ofAbe7jIcwqK8qVbJJ8kqPN37EXsHN8zHms"
+      ],
+      "id": "did:web:node.acme.example",
+      "verificationMethod": [
+        {
+          "controller": "did:web:node.acme.example",
+          "id": "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:SsACvy1J7X7STEbEm2hjbtGRlUoDGD5NKCfyHFe-0R4",
+          "publicKeyJwk": {
+            "alg": "EdDSA",
+            "crv": "Ed25519",
+            "kid": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:SsACvy1J7X7STEbEm2hjbtGRlUoDGD5NKCfyHFe-0R4",
+            "kty": "OKP",
+            "x": "vZI9jAfkW49XbvHFT8WhkmDPlG2y44kpvx-PBX89L-4"
+          },
+          "type": "JsonWebKey"
+        },
+        {
+          "controller": "did:web:node.acme.example",
+          "id": "did:web:node.acme.example#urn:ietf:params:oauth:jwk-thumbprint:sha-256:ZUijM-W-ofAbe7jIcwqK8qVbJJ8kqPN37EXsHN8zHms",
+          "publicKeyJwk": {
+            "alg": "EdDSA",
+            "crv": "Ed25519",
+            "kid": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:ZUijM-W-ofAbe7jIcwqK8qVbJJ8kqPN37EXsHN8zHms",
+            "kty": "OKP",
+            "x": "Rqg3kZJV6uxsoP_vi-u_ITdxBxiGATh2DqF_4cEcjk4"
+          },
+          "type": "JsonWebKey"
+        }
+      ]
+    }
+  },
+  "fullView": {
+    "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6U3NBQ3Z5MUo3WDdTVEViRW0yaGpidEdSbFVvREdENU5LQ2Z5SEZlLTBSNCJ9.eyJpZCI6IjAxOTlhM2MyLTdiMTAtN2U0YS05YzNkLTJmMWU4YjZhNWQ0MCIsInByb2R1Y3RHcm91cCI6ImJhdHRlcnkiLCJwcm9kdWN0TmFtZSI6IlRlc3QgcGFjayIsInN0YXR1cyI6ImFjdGl2ZSJ9.njiSTUVTkoHINHhxsC9ruSbehDeNe-sKTW61v-LRYOV6fjfx6IieHT6CbsCUbsbLPE0wWxqa9EpiZpuWhNzNDw",
+    "payload": {
+      "id": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+      "productGroup": "battery",
+      "productName": "Test pack",
+      "status": "active"
+    }
+  },
+  "manifest": {
+    "contentHashes": {
+      "auditEntries": "1179c56319da24bf40af3af586f03e5aa94af848600e0859eff3df881d4bf38d",
+      "fullView": "a8c4d0d2c8e176b008476bc72218d04465e66633141fe39bf038609c2302d30f",
+      "publicView": "a8c4d0d2c8e176b008476bc72218d04465e66633141fe39bf038609c2302d30f"
+    },
+    "coreVersion": "0.25.0",
+    "createdAt": "2026-09-25T12:00:00Z",
+    "formatVersion": "1",
+    "issuerDid": "did:web:node.acme.example",
+    "nodeVersion": "0.18.0",
+    "passportId": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40"
+  },
+  "manifestJws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6WlVpak0tVy1vZkFiZTdqSWN3cUs4cVZiSko4a3FQTjM3RVhzSE44ekhtcyJ9.eyJjb250ZW50SGFzaGVzIjp7ImF1ZGl0RW50cmllcyI6IjExNzljNTYzMTlkYTI0YmY0MGFmM2FmNTg2ZjAzZTVhYTk0YWY4NDg2MDBlMDg1OWVmZjNkZjg4MWQ0YmYzOGQiLCJmdWxsVmlldyI6ImE4YzRkMGQyYzhlMTc2YjAwODQ3NmJjNzIyMThkMDQ0NjVlNjY2MzMxNDFmZTM5YmYwMzg2MDljMjMwMmQzMGYiLCJwdWJsaWNWaWV3IjoiYThjNGQwZDJjOGUxNzZiMDA4NDc2YmM3MjIxOGQwNDQ2NWU2NjYzMzE0MWZlMzliZjAzODYwOWMyMzAyZDMwZiJ9LCJjb3JlVmVyc2lvbiI6IjAuMjUuMCIsImNyZWF0ZWRBdCI6IjIwMjYtMDktMjVUMTI6MDA6MDBaIiwiZm9ybWF0VmVyc2lvbiI6IjEiLCJpc3N1ZXJEaWQiOiJkaWQ6d2ViOm5vZGUuYWNtZS5leGFtcGxlIiwibm9kZVZlcnNpb24iOiIwLjE4LjAiLCJwYXNzcG9ydElkIjoiMDE5OWEzYzItN2IxMC03ZTRhLTljM2QtMmYxZThiNmE1ZDQwIn0.lde4cg3AmBS8I6DnTJ_QHwqf92KdKI5xxN887iXQt8Ds2Wlbi1kXXLAlAjYqk9iFPD7okBc3kFzodqWsw8X8Dg",
+  "publicView": {
+    "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWI6bm9kZS5hY21lLmV4YW1wbGUjdXJuOmlldGY6cGFyYW1zOm9hdXRoOmp3ay10aHVtYnByaW50OnNoYS0yNTY6U3NBQ3Z5MUo3WDdTVEViRW0yaGpidEdSbFVvREdENU5LQ2Z5SEZlLTBSNCJ9.eyJpZCI6IjAxOTlhM2MyLTdiMTAtN2U0YS05YzNkLTJmMWU4YjZhNWQ0MCIsInByb2R1Y3RHcm91cCI6ImJhdHRlcnkiLCJwcm9kdWN0TmFtZSI6IlRlc3QgcGFjayIsInN0YXR1cyI6ImFjdGl2ZSJ9.njiSTUVTkoHINHhxsC9ruSbehDeNe-sKTW61v-LRYOV6fjfx6IieHT6CbsCUbsbLPE0wWxqa9EpiZpuWhNzNDw",
+    "payload": {
+      "id": "0199a3c2-7b10-7e4a-9c3d-2f1e8b6a5d40",
+      "productGroup": "battery",
+      "productName": "Test pack",
+      "status": "active"
+    }
+  }
+}

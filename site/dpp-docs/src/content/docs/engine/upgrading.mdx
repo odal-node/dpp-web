@@ -12,7 +12,7 @@ import { Aside } from "@astrojs/starlight/components";
 3. **Check it**: `odal status`, the trust posture on `/vault/api/v1/node/state`, and publish, resolve and verify a test passport.
 4. **Upgrade production the same way**, and record the version and date.
 
-Migrations apply automatically at start-up when `DATABASE_MIGRATE_URL` is set. A published passport is never rewritten by an upgrade: passports issued under an older schema version keep resolving exactly as they were issued.
+Migrations apply on their own. The bundled compose file runs them in a one-off `migrate` step and starts the node once that has succeeded; a node given `DATABASE_MIGRATE_URL` runs them itself at start-up. Either way, a node refuses a database whose migrations are not exactly its own. A published passport is never rewritten by an upgrade: passports issued under an older schema version keep resolving exactly as they were issued.
 
 <Aside type="note" title="What an upgrade never changes">
 The signing key, the DID document and every published passport stay as they are. A new schema version applies to passports created after the upgrade.
@@ -20,13 +20,32 @@ The signing key, the DID document and every published passport stay as they are.
 
 ## Changes that need action
 
-### Next release
+### v0.18.0
 
-These are not in a release yet and ship with the next one. The rest of this documentation already describes them.
+It fixes three security advisories: [GHSA-qfp4-f2wc-r3g9](https://github.com/odal-node/dpp-engine/security/advisories/GHSA-qfp4-f2wc-r3g9), [GHSA-j8qj-7c56-7gxj](https://github.com/odal-node/dpp-engine/security/advisories/GHSA-j8qj-7c56-7gxj) and [GHSA-5qjh-f3vj-2766](https://github.com/odal-node/dpp-engine/security/advisories/GHSA-5qjh-f3vj-2766).
 
-- **An ECDSA signing key is one-way for the release.** A node can now sign with an ES256, ES384 or ES512 key. A key store that holds one cannot be opened by an older release, so back up the key store before choosing an EC algorithm. A node that stays on Ed25519 needs nothing. A key store path with no file is no longer filled by the first key generated into it: the node creates the store at first start, so keep `KEY_STORE_PATH` on a volume.
-- **The OpenAPI schema `OperatorIdentifier` is renamed `OperatorIdentifierRecord`.** The wire body is unchanged. Regenerate a client built from the API description.
-- **`batteryStatus: waste` is refused on every write path,** and **a battery is declared recycled only with waste evidence**: `lifeStatus: waste`, or a completed `wasteHandover` in its transfer chain. Complete a `wasteHandover` before declaring a battery recycled.
+Before you upgrade:
+
+- **Keep your earlier `docker-compose.yml`** with the backup. This release's file needs this release's images, so going back means restoring the backup, the version *and* that file.
+- **Replace every precompiled plugin** (`.cwasm`) with its signed `.wasm`, while the old version is still running. A node with a precompiled plugin from an earlier release does not start. The [production runbook](https://github.com/odal-node/dpp-engine/blob/v0.18.0/docs/ops/PRODUCTION-RUNBOOK.md#upgrading-with-plugins-installed) has the steps.
+- **Remove any path from `DID_WEB_BASE_URL`.** The node no longer starts with one.
+- **Change your database password** if you wrote the login into the query of its address (`?user=…&password=…`): earlier releases logged it.
+
+For operators:
+
+- **A dossier is verified only when the issuer's key is confirmed outside it.** `odal verify` can now exit `3`, and `--offline` needs the issuer's DID document. See [Proof files and verification](/guides/verification). Update `odal` together with the node, and send this release to whoever checks your dossiers.
+- **To take the database superuser login away from the node,** use this release's compose file, which migrates in its own step. A node given `DATABASE_MIGRATE_URL` keeps working as before. If your own tooling applies the migrations, run `dpp-node migrate` instead.
+- **An ECDSA signing key is one-way for the release.** A node can now sign with ES256, ES384 or ES512. An older release cannot open a key store that holds such a key, so back up the key store first. A node that stays on Ed25519 needs nothing.
+- **`batteryStatus: waste` is refused on every write path,** and a battery is declared recycled only once it is waste: `lifeStatus: waste`, or a completed `wasteHandover` in its transfer chain.
+
+For API clients:
+
+- **An `Idempotency-Key` is bound to the passport it was sent for.** The same key on another passport is a `422`.
+- **A JSON body nested deeper than 64 levels is a `400`.**
+- **The operator settings are checked.** `PATCH /vault/api/v1/operator` answers `400` for a malformed country, email or address that earlier releases stored.
+- **Local host names are refused** where an address has to be public, such as a transfer counterparty's DID: `localhost`, `.local`, `.internal` and the like.
+- **The OpenAPI schema `OperatorIdentifier` is renamed `OperatorIdentifierRecord`.** The wire body is unchanged; regenerate a client built from the API description.
+- **Smaller changes:** the identity service's key rotation refuses a body it cannot read, and the import template route answers `406` for any format but `csv`.
 
 ### v0.17.0
 

@@ -19,6 +19,10 @@ A node refuses to start rather than run unsafely, so most start-up failures are 
 | `NODE_PROFILE=… refuses ALLOW_UNSIGNED_PLUGINS=true` | Unsigned plugins are honoured only on a development node | Remove `ALLOW_UNSIGNED_PLUGINS` and set `PLUGIN_SIGNING_KEY` to the publisher's public key |
 | `plugin for product_group '…' failed to load` | A plugin's signature, format or interface did not check out; running without it would publish that group unchecked | Replace the file with a correctly signed plugin, or remove it to run that group without rules deliberately |
 | `NODE_PROFILE=production refuses to boot: required trust port(s) […]` | A service the production profile requires is a stand-in or a sandbox | See [Node profiles](/engine/security#node-profiles); run without the production profile until those services are real |
+| `DID_WEB_BASE_URL must not carry a path` | The node's identity is made of the host and port only, so two paths on one host would share it | Remove the path |
+| `dpp-node migrate` | This release's migrations are not all applied | With the bundled compose file, `docker compose --env-file .env -f docker/docker-compose.yml logs migrate` shows why they failed |
+| `migrated by a newer release` | The database is ahead of this release | Run that release again, or restore the backup taken before the upgrade |
+| `incompatible precompiled artifact` | A `.cwasm` plugin was compiled for an earlier release | Install the plugin's signed `.wasm`; see [Upgrading](/engine/upgrading#v0180) |
 | `RESOLVER_BASE_URL` | Required, with no default | Set it to your resolver's public address, decided once ([Production deployment](/engine/deployment)) |
 | The database connects as a superuser | A superuser owns the audit table, so the append-only protection could not hold | Point `DATABASE_URL` at the application role |
 | An unrecognised `SEAL_PROVIDER` or `SEAL_CONFORMANCE_LEVEL` | A typo must not make the node seal at a lower level than you intended, or not at all, without telling you | Use `local`, or unset/`none`; and `B`, `T`, `LT` or `LTA` |
