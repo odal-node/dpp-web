@@ -64,7 +64,7 @@
       "title": "End",
       "who": "Recycler, auditor",
       "lead": "A recorded end of life, and a file anyone can check offline.",
-      "body": "The passport, its signatures and its full history export as one signed file. Someone who has never heard of Odal Node can verify it without a network connection and without trusting us.",
+      "body": "The passport, its signatures and its full history export as one signed file. Anyone can check, without a network connection, that nothing in it changed after it was signed.",
       "link": "/verify"
     }
   ]
