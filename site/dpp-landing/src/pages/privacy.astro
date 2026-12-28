@@ -25,7 +25,7 @@ const description =
 const CONTROLLER = "Aleksandar Temelkov";
 const MAILBOX = "contact@odal-node.io";
 
-const updated = "2026-09-29";
+const updated = "2026-12-28";
 const updatedText = new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
   month: "long",
@@ -134,6 +134,12 @@ const updatedText = new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-GB",
       The documentation's API reference can send a test request to a node
       address you enter. That request goes straight from your browser to that
       address. It does not pass through us.
+    </p>
+    <p>
+      The verify page checks your file in your browser and does not send it
+      anywhere. If you ask it who signed the file, your browser asks that
+      company's website for its public keys. The company sees your internet
+      address. The request does not pass through us.
     </p>
   </Section>
 

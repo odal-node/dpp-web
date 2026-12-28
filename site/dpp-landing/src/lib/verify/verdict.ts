@@ -3,8 +3,8 @@
 // Green means one thing: the keys that signed the file were compared with a key
 // list that did not come out of the file. The page holds one such list, the
 // example company's, so only a file naming that company can turn green. Anyone
-// else's stays neutral: reading the list a company publishes on its own domain
-// needs the node to allow other websites to, which it does not do.
+// else's starts neutral. confirm.ts is how a visitor gets further, by naming
+// the company's website.
 import exampleIssuer from "./example-issuer-did.json" with { type: "json" };
 import { verifyDossierText, type Outcome } from "./verify.ts";
 

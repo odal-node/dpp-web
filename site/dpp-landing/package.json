@@ -12,7 +12,7 @@
     "check": "astro check",
     "sync:core": "node scripts/sync-from-core.mjs",
     "check:core": "node scripts/sync-from-core.mjs --check",
-    "test:verify": "node --test tests/verify.test.ts"
+    "test:verify": "node --test tests/verify.test.ts tests/confirm.test.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

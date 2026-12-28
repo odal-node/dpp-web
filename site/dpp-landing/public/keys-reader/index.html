@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Key list reader | Odal Node</title>
+  </head>
+  <body>
+    <!--
+      /verify loads this in a sandboxed frame to read one company's public keys.
+      It is a page of its own so that the page holding a visitor's file can stay
+      forbidden to contact other websites. This one is given a host name and
+      nothing else: it never sees the file.
+    -->
+    <script>
+      const MAX_BYTES = 1024 * 1024;
+      const HOST = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/;
+
+      async function read(host) {
+        const response = await fetch(`https://${host}/.well-known/did.json`, {
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          redirect: "error",
+          cache: "no-store",
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) return null;
+        const chunks = [];
+        let size = 0;
+        for (const reader = response.body.getReader(); ; ) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          size += value.length;
+          if (size > MAX_BYTES) {
+            await reader.cancel();
+            return null;
+          }
+          chunks.push(value);
+        }
+        return new Blob(chunks).text();
+      }
+
+      addEventListener("message", async (event) => {
+        if (event.source !== parent) return;
+        const host = event.data && event.data.host;
+        if (typeof host !== "string" || !HOST.test(host)) return;
+        let text = null;
+        try {
+          text = await read(host);
+        } catch {
+          // Unreachable, refused to other websites, redirected or too slow:
+          // the page cannot tell these apart, and says so.
+        }
+        // The frame has no origin of its own, so it cannot name the parent's;
+        // only this site may frame it, and what it sends is public.
+        parent.postMessage({ host, text }, "*");
+      });
+    </script>
+  </body>
+</html>
